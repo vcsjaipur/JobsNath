@@ -1146,6 +1146,16 @@ function PortalShell() {
         onSelectLocation={handleSelectLocation}
       />
 
+      <a
+        href="https://www.vardhmanconsultancy.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-3 right-3 z-30 no-print inline-flex items-center gap-1.5 bg-neutral-950 hover:bg-neutral-900 text-neutral-100 border border-neutral-800 rounded-md px-2.5 py-1 text-[11px] font-medium shadow-md transition-colors"
+      >
+        <span className="w-1.5 h-1.5 rounded-sm bg-emerald-400 shrink-0" aria-hidden="true" />
+        <span>Powered by Vardhman Consultancy Services</span>
+      </a>
+
       <AuthModal
         isOpen={authModalState.open}
         initialRole={authModalState.role}
