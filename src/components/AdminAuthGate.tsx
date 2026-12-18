@@ -23,13 +23,14 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { ADMIN_EMAIL, auth } from '../firebase';
+import { ADMIN_EMAIL, auth, primaryFirebaseConfig } from '../firebase';
 import { validateEmail } from '../lib/validation';
 import type { PageRoute } from '../types';
 
 interface AdminAuthGateProps {
   user: User | null;
   justSignedOut?: boolean;
+  externalAuthError?: string | null;
   onGoogleSignIn: () => Promise<void>;
   onSignOut: () => Promise<void>;
   onNavigate: (page: PageRoute) => void;
@@ -47,6 +48,7 @@ function getResetActionUrl(): string {
 export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
   user,
   justSignedOut = false,
+  externalAuthError = null,
   onGoogleSignIn,
   onSignOut,
   onNavigate,
@@ -229,10 +231,32 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
           </div>
         )}
 
-        {errorMsg && (
-          <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900 flex items-start gap-2">
-            <ShieldAlert className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
-            <span>{errorMsg}</span>
+        {(errorMsg || externalAuthError) && (
+          <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900 space-y-2">
+            <div className="flex items-start gap-2">
+              <ShieldAlert className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+              <span>{errorMsg || externalAuthError}</span>
+            </div>
+            {(errorMsg || externalAuthError || '').toLowerCase().includes('firebase console') && (
+              <div className="pt-1 pl-6 flex flex-wrap gap-2 text-[11px]">
+                <a
+                  href={`https://console.firebase.google.com/project/${primaryFirebaseConfig.projectId}/authentication/providers`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#0B4F8C] underline"
+                >
+                  Open Sign-in Providers →
+                </a>
+                <a
+                  href={`https://console.firebase.google.com/project/${primaryFirebaseConfig.projectId}/authentication/settings`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#0F766E] underline"
+                >
+                  Open Authorized Domains →
+                </a>
+              </div>
+            )}
           </div>
         )}
 
@@ -384,10 +408,17 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
               onClick={async () => {
                 setErrorMsg(null);
                 setInfoMsg(null);
-                if (isNonAdminSignedIn) {
-                  await onSignOut();
+                setBusy(true);
+                try {
+                  if (isNonAdminSignedIn) {
+                    await onSignOut();
+                  }
+                  await onGoogleSignIn();
+                } catch (err) {
+                  setErrorMsg(mapAuthError(err));
+                } finally {
+                  setBusy(false);
                 }
-                await onGoogleSignIn();
               }}
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-slate-300 bg-white text-slate-800 text-sm font-semibold rounded-lg hover:bg-slate-50 cursor-pointer"
             >

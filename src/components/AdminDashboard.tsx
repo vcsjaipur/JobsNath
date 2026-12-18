@@ -90,6 +90,7 @@ interface AdminDashboardProps {
   user: User | null;
   isAdmin: boolean;
   justSignedOut?: boolean;
+  externalAuthError?: string | null;
   allCandidates: CandidateProfile[];
   allEmployers: EmployerProfile[];
   allRequirements: RequirementRequest[];
@@ -212,6 +213,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   user,
   isAdmin,
   justSignedOut = false,
+  externalAuthError = null,
   allCandidates,
   allEmployers,
   allRequirements,
@@ -430,6 +432,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <AdminAuthGate
         user={user}
         justSignedOut={justSignedOut}
+        externalAuthError={externalAuthError}
         onGoogleSignIn={onSignIn}
         onSignOut={onSignOut}
         onNavigate={onNavigate}

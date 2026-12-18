@@ -722,7 +722,17 @@ function PortalShell() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google sign-in was cancelled.';
+      const code = (err as { code?: string })?.code || '';
+      let msg = err instanceof Error ? err.message : 'Google sign-in was cancelled.';
+      if (code === 'auth/unauthorized-domain') {
+        msg = `Domain "${window.location.hostname}" is not authorized in Firebase Auth. Open Firebase Console → Authentication → Settings → Authorized domains and add "${window.location.hostname}".`;
+      } else if (code === 'auth/popup-blocked') {
+        msg = 'Browser blocked the Google sign-in popup. Please allow popups for this site and click Sign In again.';
+      } else if (code === 'auth/operation-not-allowed') {
+        msg = 'Google Sign-In is disabled in Firebase Console → Authentication → Sign-in method.';
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        msg = 'Google sign-in window was closed before completing login. Please try again.';
+      }
       setAuthError(msg);
     }
   };
@@ -1147,6 +1157,7 @@ function PortalShell() {
                 user={user}
                 isAdmin={isAdmin}
                 justSignedOut={adminSignedOut}
+                externalAuthError={authError}
                 allCandidates={allCandidatesAdmin}
                 allEmployers={allEmployersAdmin}
                 allRequirements={allRequirementsAdmin}
