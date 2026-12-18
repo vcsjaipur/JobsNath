@@ -328,13 +328,25 @@ async function startServer() {
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/robots.txt', (req: Request, res: Response) => {
-    res.type('text/plain').send(buildRobotsTxt(getPublicOrigin(req)));
+    res
+      .status(200)
+      .set({
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=1800',
+      })
+      .send(buildRobotsTxt(getPublicOrigin(req)));
   });
 
   app.get('/sitemap.xml', async (req: Request, res: Response) => {
     try {
       const xml = await buildSitemapXml(getPublicOrigin(req));
-      res.type('application/xml').send(xml);
+      res
+        .status(200)
+        .set({
+          'Content-Type': 'application/xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=1800',
+        })
+        .send(xml);
     } catch {
       res.status(500).type('text/plain').send('Could not generate sitemap.');
     }

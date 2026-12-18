@@ -306,10 +306,10 @@ export function buildJobsFilterMeta(
     return null;
   }
 
-  const sp = new URLSearchParams({ page: 'jobs' });
-  if (hasCity) sp.set('city', city);
-  if (hasSpec) sp.set('specialty', specialty);
-  if (hasQuery) sp.set('q', query);
+  const queryParts: string[] = ['page=jobs'];
+  if (hasCity) queryParts.push(`city=${encodeURIComponent(city)}`);
+  if (hasSpec) queryParts.push(`specialty=${encodeURIComponent(specialty)}`);
+  if (hasQuery) queryParts.push(`q=${encodeURIComponent(query)}`);
 
   const roleLabel = hasSpec ? specialty : hasQuery ? query : 'Doctors & Specialist';
   const locLabel = hasCity ? city : 'India';
@@ -327,7 +327,7 @@ export function buildJobsFilterMeta(
       'Medical recruitment India',
       'JobsNath.com',
     ].join(', '),
-    canonicalUrl: `${cleanOrigin}/?${sp.toString()}`,
+    canonicalUrl: `${cleanOrigin}/?${queryParts.join('&')}`,
     robots: 'index, follow, max-snippet:-1, max-image-preview:large',
   };
 }
@@ -397,6 +397,15 @@ export function getRouteSeoMeta(page: PageRoute, originUrl: string) {
           'Reach Vardhman Consultancy Services (JobsNath.com) in Vaishali Nagar, Jaipur for urgent doctor job openings or hospital staffing support.',
         keywords: 'Contact JobsNath, Vardhman Consultancy Jaipur Phone Email',
         canonicalUrl: `${cleanOrigin}/?page=contact`,
+        robots: 'index, follow',
+      };
+    case 'privacy-policy':
+      return {
+        title: 'Privacy Policy | JobsNath.com – Vardhman Consultancy',
+        description:
+          'Privacy policy and clinical candidate data protection practices for JobsNath.com operated by Vardhman Consultancy Services.',
+        keywords: 'JobsNath Privacy Policy, Vardhman Consultancy Data Protection',
+        canonicalUrl: `${cleanOrigin}/?page=privacy-policy`,
         robots: 'index, follow',
       };
     case 'vcs-admin':

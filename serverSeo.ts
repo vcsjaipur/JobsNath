@@ -26,13 +26,25 @@ let seoJobsCache: CachedSeoJobs | null = null;
 const SEO_CACHE_TTL_MS = 5 * 60 * 1000;
 
 export function getPublicOrigin(req: Request): string {
+  const proto = (req.get('x-forwarded-proto') || req.protocol || 'https').split(',')[0].trim();
+  const host = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+  const isLocalHost =
+    !host ||
+    host.startsWith('localhost') ||
+    host.startsWith('127.0.0.1') ||
+    host.startsWith('0.0.0.0');
+
+  if (!isLocalHost) {
+    const normalizedProto = host.endsWith('.run.app') || !proto ? 'https' : proto;
+    return `${normalizedProto}://${host}`.replace(/\/+$/, '');
+  }
+
   const configuredAppUrl = (process.env.APP_URL || '').trim();
   if (configuredAppUrl && /^https?:\/\//i.test(configuredAppUrl) && !configuredAppUrl.includes('MY_APP_URL')) {
     return configuredAppUrl.replace(/\/+$/, '');
   }
-  const proto = (req.get('x-forwarded-proto') || req.protocol || 'https').split(',')[0].trim();
-  const host = (req.get('x-forwarded-host') || req.get('host') || 'localhost:3000').split(',')[0].trim();
-  return `${proto}://${host}`;
+
+  return 'https://jobsnath.com';
 }
 
 function decodeFirestoreField(field: Record<string, unknown> | undefined): unknown {
@@ -261,24 +273,37 @@ export async function buildSitemapXml(origin: string): Promise<string> {
     { path: '/refer', changefreq: 'weekly', priority: '0.7' },
   ];
 
+  const seenLocs = new Set<string>();
   const urlsXml: string[] = [];
 
-  for (const r of staticRoutes) {
+  const pushUrl = (loc: string, lastmod: string, changefreq: string, priority: string) => {
+    if (seenLocs.has(loc)) return;
+    seenLocs.add(loc);
     urlsXml.push(
-      `  <url>\n    <loc>${escapeXml(`${clean}${r.path}`)}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>`
+      `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`
     );
+  };
+
+  for (const r of staticRoutes) {
+    pushUrl(`${clean}${r.path}`, todayIso, r.changefreq, r.priority);
   }
 
   for (const c of TOP_CITIES) {
     if (c.name === 'All India') continue;
-    urlsXml.push(
-      `  <url>\n    <loc>${escapeXml(`${clean}/?page=jobs&city=${encodeURIComponent(c.name)}`)}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.88</priority>\n  </url>`
+    pushUrl(
+      `${clean}/?page=jobs&city=${encodeURIComponent(c.name)}`,
+      todayIso,
+      'daily',
+      '0.88'
     );
   }
 
   for (const spec of MEDICAL_SPECIALTIES.slice(0, 12)) {
-    urlsXml.push(
-      `  <url>\n    <loc>${escapeXml(`${clean}/?page=jobs&specialty=${encodeURIComponent(spec)}`)}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.86</priority>\n  </url>`
+    pushUrl(
+      `${clean}/?page=jobs&specialty=${encodeURIComponent(spec)}`,
+      todayIso,
+      'daily',
+      '0.86'
     );
   }
 
@@ -286,12 +311,18 @@ export async function buildSitemapXml(origin: string): Promise<string> {
     const pub = (job.publishedDate || '').match(/^(\d{4})-(\d{2})-(\d{2})/)
       ? String(job.publishedDate).slice(0, 10)
       : todayIso;
-    urlsXml.push(
-      `  <url>\n    <loc>${escapeXml(`${clean}/?jobId=${encodeURIComponent(job.id)}`)}</loc>\n    <lastmod>${pub}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>`
-    );
+    pushUrl(`${clean}/?jobId=${encodeURIComponent(job.id)}`, pub, 'daily', '0.9');
   }
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml.join('\n')}\n</urlset>\n`;
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+    '        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
+    '        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">',
+    ...urlsXml,
+    '</urlset>',
+    '',
+  ].join('\n');
 }
 
 function buildNoscriptSeoDirectory(jobs: SeoJobInput[], origin: string): string {
