@@ -62,11 +62,13 @@ export function subscribeSavedJobIds(callback: (ids: string[]) => void): () => v
 }
 
 export function buildJobShareUrl(jobId: string): string {
-  if (typeof window === 'undefined') return `https://www.jobsnath.com/?jobId=${encodeURIComponent(jobId)}`;
-  const url = new URL(window.location.href);
-  url.hash = '';
-  url.searchParams.set('jobId', jobId);
-  return url.toString();
+  if (typeof window === 'undefined') return `https://jobsnath.com/?jobId=${encodeURIComponent(jobId)}`;
+  const hostname = window.location.hostname.toLowerCase();
+  const origin =
+    hostname === 'jobsnath.com' || hostname === 'www.jobsnath.com'
+      ? `https://${hostname}`
+      : 'https://jobsnath.com';
+  return `${origin}/?jobId=${encodeURIComponent(jobId)}`;
 }
 
 export function buildWhatsAppShareUrl(job: MedicalJob): string {

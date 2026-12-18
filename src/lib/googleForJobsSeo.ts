@@ -440,7 +440,11 @@ export function applyDynamicGoogleForJobsSeo(params: {
 }) {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
-  const origin = window.location.origin;
+  const hostname = window.location.hostname.toLowerCase();
+  const origin =
+    hostname === 'jobsnath.com' || hostname === 'www.jobsnath.com'
+      ? `https://${hostname}`
+      : 'https://jobsnath.com';
   const activeJob = params.activeJob || null;
   const filterMeta =
     !activeJob && params.page === 'jobs'

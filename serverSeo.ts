@@ -26,21 +26,24 @@ let seoJobsCache: CachedSeoJobs | null = null;
 const SEO_CACHE_TTL_MS = 5 * 60 * 1000;
 
 export function getPublicOrigin(req: Request): string {
-  const proto = (req.get('x-forwarded-proto') || req.protocol || 'https').split(',')[0].trim();
-  const host = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
-  const isLocalHost =
-    !host ||
-    host.startsWith('localhost') ||
-    host.startsWith('127.0.0.1') ||
-    host.startsWith('0.0.0.0');
+  const host = (req.get('x-forwarded-host') || req.get('host') || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
 
-  if (!isLocalHost) {
-    const normalizedProto = host.endsWith('.run.app') || !proto ? 'https' : proto;
-    return `${normalizedProto}://${host}`.replace(/\/+$/, '');
+  if (host === 'jobsnath.com' || host === 'www.jobsnath.com') {
+    return `https://${host}`;
   }
 
   const configuredAppUrl = (process.env.APP_URL || '').trim();
-  if (configuredAppUrl && /^https?:\/\//i.test(configuredAppUrl) && !configuredAppUrl.includes('MY_APP_URL')) {
+  if (
+    configuredAppUrl &&
+    /^https?:\/\//i.test(configuredAppUrl) &&
+    !configuredAppUrl.includes('MY_APP_URL') &&
+    !configuredAppUrl.includes('.run.app') &&
+    !configuredAppUrl.includes('localhost') &&
+    !configuredAppUrl.includes('127.0.0.1')
+  ) {
     return configuredAppUrl.replace(/\/+$/, '');
   }
 

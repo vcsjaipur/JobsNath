@@ -1880,9 +1880,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </a>
                       <a
                         href={
-                          typeof window !== 'undefined'
-                            ? `https://search.google.com/test/rich-results?url=${encodeURIComponent(window.location.origin)}`
-                            : 'https://search.google.com/test/rich-results'
+                          typeof window !== 'undefined' &&
+                          (window.location.hostname.toLowerCase() === 'jobsnath.com' ||
+                            window.location.hostname.toLowerCase() === 'www.jobsnath.com')
+                            ? `https://search.google.com/test/rich-results?url=${encodeURIComponent(`https://${window.location.hostname}`)}`
+                            : `https://search.google.com/test/rich-results?url=${encodeURIComponent('https://jobsnath.com')}`
                         }
                         target="_blank"
                         rel="noopener noreferrer"

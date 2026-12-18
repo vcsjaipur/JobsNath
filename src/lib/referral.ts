@@ -51,9 +51,14 @@ export function generateOpaqueReferralCode(
 
 export function buildReferralUrl(code: string): string {
   if (typeof window === 'undefined') {
-    return `https://www.JobsNath.com/refer/${code}`;
+    return `https://jobsnath.com/refer/${code}`;
   }
-  return `${window.location.origin}/refer/${code}`;
+  const hostname = window.location.hostname.toLowerCase();
+  const origin =
+    hostname === 'jobsnath.com' || hostname === 'www.jobsnath.com'
+      ? `https://${hostname}`
+      : 'https://jobsnath.com';
+  return `${origin}/refer/${code}`;
 }
 
 export function buildDisplayReferralLink(code: string): string {
