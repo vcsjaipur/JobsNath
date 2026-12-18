@@ -467,6 +467,24 @@ async function startServer() {
     return !accept || accept.includes('text/html') || accept.includes('*/*');
   };
 
+  const applyAdminPrivacyHeaders = (req: Request, res: Response) => {
+    const reqPath = (req.path || '/').toLowerCase().replace(/\/+$/, '');
+    const portalParam = String(req.query?.portal || '').toLowerCase();
+    if (
+      reqPath === '/admin-dashboard' ||
+      reqPath === '/admin' ||
+      reqPath === '/vcs-admin' ||
+      reqPath === '/admin-login' ||
+      portalParam === 'admin-dashboard' ||
+      portalParam === 'admin' ||
+      portalParam === 'vcs-admin'
+    ) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.setHeader('X-Frame-Options', 'DENY');
+    }
+  };
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -480,6 +498,7 @@ async function startServer() {
         return;
       }
       try {
+        applyAdminPrivacyHeaders(req, res);
         const indexPath = path.resolve(__dirname, 'index.html');
         const rawHtml = fs.readFileSync(indexPath, 'utf-8');
         const seoHtml = await injectGoogleForJobsSeoIntoHtml(rawHtml, req);
@@ -502,6 +521,7 @@ async function startServer() {
         return;
       }
       try {
+        applyAdminPrivacyHeaders(req, res);
         const rawHtml = fs.readFileSync(indexHtml, 'utf-8');
         const seoHtml = await injectGoogleForJobsSeoIntoHtml(rawHtml, req);
         res.status(200).set({ 'Content-Type': 'text/html' }).end(seoHtml);

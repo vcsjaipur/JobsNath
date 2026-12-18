@@ -74,14 +74,19 @@ import type {
 
 function isAdminUrlRequested(): boolean {
   if (typeof window === 'undefined') return false;
-  const hash = window.location.hash.toLowerCase();
+  const rawHash = window.location.hash.toLowerCase();
+  const normalizedHash = decodeURIComponent(rawHash).replace(/\s+/g, '');
   const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
   const portalParam = (new URLSearchParams(window.location.search).get('portal') || '').toLowerCase();
   return (
-    hash === '#vcs-admin' ||
-    hash === '#admin' ||
+    normalizedHash === '#admin-dashboard' ||
+    normalizedHash === '#admin_dashboard' ||
+    normalizedHash === '#vcs-admin' ||
+    normalizedHash === '#admin' ||
+    portalParam === 'admin-dashboard' ||
     portalParam === 'vcs-admin' ||
     portalParam === 'admin' ||
+    path === '/admin-dashboard' ||
     path === '/admin' ||
     path === '/vcs-admin' ||
     path === '/admin-login'
@@ -241,15 +246,23 @@ function PortalShell() {
     setAuthModalState({ open: true, role });
   }, []);
 
+  const [adminSignedOut, setAdminSignedOut] = useState(false);
+
   const isAdmin = Boolean(
-    user && user.email === ADMIN_EMAIL && user.emailVerified
+    user &&
+      user.email &&
+      user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+      user.emailVerified
   );
 
-  // Listen for private #vcs-admin hash navigation and /refer URL changes
+  // Listen for private #Admin-Dashboard / #vcs-admin hash navigation and /refer URL changes
   useEffect(() => {
     const syncUrlRoute = () => {
       if (isAdminUrlRequested()) {
         setCurrentPage('vcs-admin');
+        if (window.location.hash !== '#Admin-Dashboard') {
+          window.history.replaceState({}, '', '/#Admin-Dashboard');
+        }
         return;
       }
       const refRoute = extractReferralRouteFromLocation();
@@ -465,7 +478,11 @@ function PortalShell() {
           }))
         );
 
-        if (activeUser.email === ADMIN_EMAIL && activeUser.emailVerified) {
+        if (
+          activeUser.email &&
+          activeUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+          activeUser.emailVerified
+        ) {
           const [
             allCandsSnap,
             allEmpsSnap,
@@ -590,13 +607,18 @@ function PortalShell() {
       setUser(nextUser);
       setAuthReady(true);
       if (nextUser) {
+        setAdminSignedOut(false);
         void loadUserWorkspace(nextUser);
         if (
-          nextUser.email === ADMIN_EMAIL &&
+          nextUser.email &&
+          nextUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
           nextUser.emailVerified &&
           !adminDismissedAutoRouteRef.current
         ) {
           setCurrentPage('vcs-admin');
+          if (typeof window !== 'undefined' && window.location.hash !== '#Admin-Dashboard') {
+            window.history.replaceState({}, '', '/#Admin-Dashboard');
+          }
         }
       } else {
         adminDismissedAutoRouteRef.current = false;
@@ -706,7 +728,14 @@ function PortalShell() {
   };
 
   const handleSignOut = async () => {
+    adminDismissedAutoRouteRef.current = true;
+    try {
+      sessionStorage.removeItem('jobsnath_eco_cfg_v1');
+    } catch {
+      // Ignore storage cleanup issues
+    }
     await signOut(auth);
+    setAdminSignedOut(true);
   };
 
   const refreshAll = async () => {
@@ -739,17 +768,22 @@ function PortalShell() {
     }
     if (typeof window !== 'undefined') {
       const currentPath = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-      if (page === 'refer' && !window.location.pathname.startsWith('/refer')) {
+      const currentHash = window.location.hash.toLowerCase();
+      if (page === 'vcs-admin') {
+        if (window.location.hash !== '#Admin-Dashboard' || currentPath !== '') {
+          window.history.pushState({}, '', '/#Admin-Dashboard');
+        }
+      } else if (page === 'refer' && !window.location.pathname.startsWith('/refer')) {
         window.history.pushState({}, '', '/refer');
       } else if (
         page !== 'refer' &&
-        page !== 'vcs-admin' &&
         (window.location.pathname.startsWith('/refer') ||
+          currentPath === '/admin-dashboard' ||
           currentPath === '/admin' ||
           currentPath === '/vcs-admin' ||
           currentPath === '/admin-login' ||
-          window.location.hash === '#vcs-admin' ||
-          window.location.hash === '#admin' ||
+          currentHash.includes('admin') ||
+          window.location.search.includes('portal=admin-dashboard') ||
           window.location.search.includes('portal=vcs-admin') ||
           window.location.search.includes('portal=admin') ||
           (page !== 'jobs' && window.location.search.includes('jobId=')))
@@ -868,17 +902,26 @@ function PortalShell() {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Visible strictly to signed-in Vardhman Admin when previewing public portal pages */}
       {isAdmin && currentPage !== 'vcs-admin' && (
-        <div className="bg-slate-900 text-white text-xs px-4 py-2 flex items-center justify-between no-print">
+        <div className="bg-slate-900 text-white text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-2 no-print">
           <span>
-            Signed in as Vardhman Admin ({ADMIN_EMAIL})
+            Signed in as Vardhman Admin ({user?.email || ADMIN_EMAIL})
           </span>
-          <button
-            type="button"
-            onClick={() => handleNavigate('vcs-admin')}
-            className="px-3 py-1 bg-[#0B4F8C] hover:bg-[#093e6f] text-white font-semibold rounded cursor-pointer"
-          >
-            Return to Vardhman Admin Console
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleNavigate('vcs-admin')}
+              className="px-3 py-1 bg-[#0B4F8C] hover:bg-[#093e6f] text-white font-semibold rounded cursor-pointer"
+            >
+              Return to Vardhman Admin Console
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold rounded cursor-pointer"
+            >
+              Sign Out
+            </button>
+          </div>
         </div>
       )}
 
@@ -1103,6 +1146,7 @@ function PortalShell() {
               <AdminDashboard
                 user={user}
                 isAdmin={isAdmin}
+                justSignedOut={adminSignedOut}
                 allCandidates={allCandidatesAdmin}
                 allEmployers={allEmployersAdmin}
                 allRequirements={allRequirementsAdmin}

@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import type { User } from 'firebase/auth';
+import {
+  EmailAuthProvider,
+  linkWithCredential,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  sendPasswordResetEmail,
+  updatePassword,
+  type User,
+} from 'firebase/auth';
 import {
   ArrowLeftRight,
   Award,
@@ -10,8 +18,9 @@ import {
   EyeOff,
   FileText,
   Gift,
+  KeyRound,
   LayoutDashboard,
-  LogIn,
+  Lock,
   LogOut,
   Mail,
   MessageSquare,
@@ -46,7 +55,7 @@ import {
   MEDICAL_SPECIALTIES,
   SHOWCASE_JOBS,
 } from '../data/catalog';
-import { ADMIN_EMAIL, auth, db, OperationType } from '../firebase';
+import { ADMIN_EMAIL, auth, db, googleProvider, OperationType } from '../firebase';
 import { syncJobToEcosystem } from '../lib/ecosystemSync';
 import { JOBSNATH_PORTAL_TAGS } from '../lib/resumeGodamApi';
 import {
@@ -74,11 +83,13 @@ import type {
   RequirementRequest,
   RewardRedemption,
 } from '../types';
+import { AdminAuthGate } from './AdminAuthGate';
 import { EcosystemInterconnectPanel } from './EcosystemInterconnectPanel';
 
 interface AdminDashboardProps {
   user: User | null;
   isAdmin: boolean;
+  justSignedOut?: boolean;
   allCandidates: CandidateProfile[];
   allEmployers: EmployerProfile[];
   allRequirements: RequirementRequest[];
@@ -200,6 +211,7 @@ interface JobFormState {
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   user,
   isAdmin,
+  justSignedOut = false,
   allCandidates,
   allEmployers,
   allRequirements,
@@ -274,6 +286,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     ok: boolean;
     text: string;
   } | null>(null);
+
+  // Admin Password & Security modal state
+  const [securityModalOpen, setSecurityModalOpen] = useState(false);
+  const [secCurrentPw, setSecCurrentPw] = useState('');
+  const [secNewPw, setSecNewPw] = useState('');
+  const [secConfirmPw, setSecConfirmPw] = useState('');
+  const [secBusy, setSecBusy] = useState(false);
+  const [secError, setSecError] = useState<string | null>(null);
+  const [secInfo, setSecInfo] = useState<string | null>(null);
+
+  // Automatic 30-minute inactivity privacy lock
+  useEffect(() => {
+    if (!user || !isAdmin) return;
+    let timerId: number | undefined;
+    const IDLE_LIMIT_MS = 30 * 60 * 1000;
+    const resetTimer = () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => {
+        void onSignOut();
+      }, IDLE_LIMIT_MS);
+    };
+    resetTimer();
+    const events: Array<keyof WindowEventMap> = ['mousemove', 'keydown', 'click', 'scroll'];
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }));
+    return () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [user, isAdmin, onSignOut]);
 
   useEffect(() => {
     if (!user || !isAdmin) return;
@@ -383,77 +424,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     description: '',
   });
 
-  // External Hidden Admin Authentication Gate
+  // External Hidden Admin Authentication Gate (100% private)
   if (!user || !isAdmin) {
     return (
-      <div className="min-h-[70vh] bg-slate-50 flex items-center justify-center px-4 sm:px-6 py-16">
-        <div className="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-8 space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#0B4F8C]/10 border border-[#0B4F8C]/20 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 text-[#0B4F8C]" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#0B4F8C]">
-                Vardhman Consultancy Services · Restricted Portal
-              </p>
-              <h1 className="font-display text-xl font-bold text-slate-900">
-                JobsNath.com Master Admin Sign In
-              </h1>
-            </div>
-          </div>
-
-          <p className="text-sm text-slate-600 leading-relaxed">
-            This management console is private and restricted to the authorized JobsNath.com
-            administrator (<span className="font-mono font-semibold text-slate-900">{ADMIN_EMAIL}</span>).
-            Sign in externally with your verified Google admin account to review candidates,
-            approve employers, reply directly, and manage Home Page jobs.
-          </p>
-
-          {user && !isAdmin && (
-            <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
-              <p className="font-semibold">
-                Currently signed in as {user.email || 'non-admin account'}
-              </p>
-              <p>
-                Jobseeker and Employer accounts cannot access Admin controls. Sign out and sign in
-                with <span className="font-mono font-semibold">{ADMIN_EMAIL}</span>.
-              </p>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            {user && !isAdmin ? (
-              <button
-                type="button"
-                onClick={async () => {
-                  await onSignOut();
-                  await onSignIn();
-                }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B4F8C] text-white text-sm font-semibold rounded-lg hover:bg-[#093e6f] cursor-pointer"
-              >
-                <LogIn className="w-4 h-4" />
-                Sign Out &amp; Switch to Admin Account
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onSignIn}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B4F8C] text-white text-sm font-semibold rounded-lg hover:bg-[#093e6f] cursor-pointer"
-              >
-                <LogIn className="w-4 h-4" />
-                Admin Sign In with Google
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="px-4 py-2.5 border border-slate-300 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-50 cursor-pointer"
-            >
-              Return to JobsNath.com
-            </button>
-          </div>
-        </div>
-      </div>
+      <AdminAuthGate
+        user={user}
+        justSignedOut={justSignedOut}
+        onGoogleSignIn={onSignIn}
+        onSignOut={onSignOut}
+        onNavigate={onNavigate}
+      />
     );
   }
 
@@ -1593,6 +1573,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => {
+                setSecCurrentPw('');
+                setSecNewPw('');
+                setSecConfirmPw('');
+                setSecError(null);
+                setSecInfo(null);
+                setSecurityModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-300 bg-white text-slate-800 text-xs font-semibold rounded-lg hover:bg-slate-50 cursor-pointer"
+            >
+              <KeyRound className="w-3.5 h-3.5 text-[#0F766E]" />
+              Password &amp; Security
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('home')}
               className="px-3.5 py-2 border border-slate-300 bg-white text-slate-800 text-xs font-semibold rounded-lg hover:bg-slate-50 cursor-pointer"
             >
@@ -1601,7 +1596,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-300 bg-white text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-red-200 bg-red-50 text-red-800 text-xs font-semibold rounded-lg hover:bg-red-100 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign Out
@@ -5255,6 +5250,217 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
             </div>
           </form>
+        </div>
+      )}
+      {/* Admin Password & Security Modal */}
+      {securityModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#0B4F8C]">
+                  JobsNath.com Private Security
+                </p>
+                <h2 className="font-display text-lg font-bold text-slate-900">
+                  Admin Password &amp; Session Lock
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSecurityModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                aria-label="Close security modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+              <p>
+                <strong className="text-slate-900">Active Admin:</strong>{' '}
+                <span className="font-mono">{user.email}</span>
+              </p>
+              <p>
+                <strong className="text-slate-900">Privacy Auto-Lock:</strong> Automatically signs
+                out after 30 minutes of inactivity.
+              </p>
+            </div>
+
+            {secInfo && (
+              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                <span>{secInfo}</span>
+              </div>
+            )}
+            {secError && (
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900 flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+                <span>{secError}</span>
+              </div>
+            )}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setSecError(null);
+                setSecInfo(null);
+                if (secNewPw.length < 8) {
+                  setSecError('New admin password must be at least 8 characters long.');
+                  return;
+                }
+                if (secNewPw !== secConfirmPw) {
+                  setSecError('New password and confirmation do not match.');
+                  return;
+                }
+                const hasPasswordProvider = user.providerData.some(
+                  (p) => p.providerId === 'password'
+                );
+                if (hasPasswordProvider && !secCurrentPw) {
+                  setSecError('Please enter your current password to confirm this update.');
+                  return;
+                }
+                setSecBusy(true);
+                try {
+                  if (hasPasswordProvider && user.email) {
+                    const cred = EmailAuthProvider.credential(user.email, secCurrentPw);
+                    await reauthenticateWithCredential(user, cred);
+                    await updatePassword(user, secNewPw);
+                  } else if (user.email) {
+                    await reauthenticateWithPopup(user, googleProvider);
+                    const cred = EmailAuthProvider.credential(user.email, secNewPw);
+                    await linkWithCredential(user, cred);
+                  }
+                  setSecCurrentPw('');
+                  setSecNewPw('');
+                  setSecConfirmPw('');
+                  setSecInfo(
+                    'Admin password updated securely. You can now sign in with Email & Password or Google at www.jobsnath.com/#Admin-Dashboard.'
+                  );
+                } catch (err) {
+                  const code = (err as { code?: string })?.code || '';
+                  if (code === 'auth/operation-not-allowed') {
+                    setSecError(
+                      'Enable Email/Password in Firebase Console → Authentication → Sign-in method first, or use "Send Password Reset Email" below.'
+                    );
+                  } else {
+                    setSecError(
+                      err instanceof Error ? err.message : 'Unable to update admin password.'
+                    );
+                  }
+                } finally {
+                  setSecBusy(false);
+                }
+              }}
+              className="space-y-3"
+            >
+              <h3 className="text-xs font-bold text-slate-900">
+                {user.providerData.some((p) => p.providerId === 'password')
+                  ? 'Change Admin Password'
+                  : 'Set Direct Email/Password Login'}
+              </h3>
+
+              {user.providerData.some((p) => p.providerId === 'password') && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Current Password
+                  </label>
+                  <input
+                    type="password"
+                    value={secCurrentPw}
+                    onChange={(e) => setSecCurrentPw(e.target.value)}
+                    placeholder="Enter current password"
+                    autoComplete="current-password"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  New Password (min 8 characters)
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={secNewPw}
+                  onChange={(e) => setSecNewPw(e.target.value)}
+                  placeholder="Enter strong new password"
+                  autoComplete="new-password"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Confirm New Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={secConfirmPw}
+                  onChange={(e) => setSecConfirmPw(e.target.value)}
+                  placeholder="Re-enter new password"
+                  autoComplete="new-password"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={secBusy}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#0B4F8C] text-white text-xs font-semibold rounded-lg hover:bg-[#093e6f] disabled:opacity-60 cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                {secBusy ? 'Updating Password...' : 'Save New Admin Password'}
+              </button>
+            </form>
+
+            <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                disabled={secBusy || !user.email}
+                onClick={async () => {
+                  if (!user.email) return;
+                  setSecError(null);
+                  setSecInfo(null);
+                  setSecBusy(true);
+                  try {
+                    await sendPasswordResetEmail(auth, user.email, {
+                      url: 'https://www.jobsnath.com/#Admin-Dashboard',
+                      handleCodeInApp: false,
+                    });
+                    setSecInfo(
+                      `Password reset email sent to ${user.email}. Follow the link in your inbox to set a new password.`
+                    );
+                  } catch (err) {
+                    setSecError(
+                      err instanceof Error ? err.message : 'Unable to send reset email.'
+                    );
+                  } finally {
+                    setSecBusy(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 bg-white text-slate-800 text-xs font-semibold rounded-lg hover:bg-slate-50 cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#0F766E]" />
+                Send Reset Link to Email
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  setSecurityModalOpen(false);
+                  await onSignOut();
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Sign Out Now
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

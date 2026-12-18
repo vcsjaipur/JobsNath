@@ -252,6 +252,7 @@ export function buildRobotsTxt(origin: string): string {
     'Allow: /',
     'Disallow: /api/',
     'Disallow: /admin',
+    'Disallow: /admin-dashboard',
     'Disallow: /vcs-admin',
     'Disallow: /admin-login',
     '',
@@ -359,9 +360,11 @@ export async function injectGoogleForJobsSeoIntoHtml(
   const origin = getPublicOrigin(req);
 
   const isAdminPath =
+    pathname === '/admin-dashboard' ||
     pathname === '/admin' ||
     pathname === '/vcs-admin' ||
     pathname === '/admin-login' ||
+    urlObj.searchParams.get('portal') === 'admin-dashboard' ||
     urlObj.searchParams.get('portal') === 'vcs-admin' ||
     urlObj.searchParams.get('portal') === 'admin';
 
