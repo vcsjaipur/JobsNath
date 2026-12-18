@@ -1,0 +1,1144 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net — default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.firebase.sign_in_provider == 'phone'
+      );
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email_verified == true && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'cvforvcs@gmail.com'
+      );
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 5 && email.size() <= 160 && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidPhone(phone) {
+      return phone is string && phone.size() >= 10 && phone.size() <= 20 && phone.matches('^[+0-9\\s\\-]{10,20}$');
+    }
+
+    function isValidRefCode(code) {
+      return code is string && code.size() >= 8 && code.size() <= 24 && code.matches('^J[NH]2026-[0-9]{4,8}$');
+    }
+
+    // Validation Blueprint: CandidateProfile (Naukri-style comprehensive form + 25% min + mandatory resume)
+    function isValidCandidate(data) {
+      return data.keys().hasAll([
+        'uid', 'fullName', 'email', 'phone', 'specialty', 'qualification',
+        'nmcRegNo', 'nmcCouncil', 'nmcVerificationStatus', 'experienceYears',
+        'currentCity', 'preferredCities', 'expectedCtcLpa', 'completionPercent',
+        'hasResume', 'resumeType', 'resumeFileName', 'resumeSummaryText',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'fullName', 'fatherName', 'email', 'phone', 'dateOfBirth',
+        'gender', 'maritalStatus', 'fullAddress', 'pinCode', 'specialty',
+        'qualification', 'academicDegrees', 'nmcRegNo', 'nmcCouncil',
+        'nmcVerificationStatus', 'experienceYears', 'currentEmployer',
+        'previousEmployers', 'currentCity', 'preferredCities', 'currentCtcLpa',
+        'expectedCtcLpa', 'noticePeriod', 'profileHeadline', 'hobbies',
+        'languagesKnown', 'photoDataUrl', 'completionPercent', 'hasResume',
+        'resumeType', 'resumeFileName', 'resumeSummaryText', 'skillsSummary',
+        'educationSummary', 'experienceSummary', 'publicationsSummary',
+        'publicationsSummary', 'referredByCode', 'sourcePortal', 'portal', 'clientTag',
+        'adminComment', 'adminReply', 'adminRepliedAt', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+      && (!data.keys().hasAny(['fatherName']) || (data.fatherName is string && data.fatherName.size() <= 120))
+      && isValidEmail(data.email)
+      && isValidPhone(data.phone)
+      && (!data.keys().hasAny(['dateOfBirth']) || (data.dateOfBirth is string && data.dateOfBirth.size() <= 30))
+      && (!data.keys().hasAny(['gender']) || (data.gender is string && data.gender.size() <= 30))
+      && (!data.keys().hasAny(['maritalStatus']) || (data.maritalStatus is string && data.maritalStatus.size() <= 30))
+      && (!data.keys().hasAny(['fullAddress']) || (data.fullAddress is string && data.fullAddress.size() <= 400))
+      && (!data.keys().hasAny(['pinCode']) || (data.pinCode is string && data.pinCode.size() <= 16))
+      && data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 80
+      && data.qualification is string && data.qualification.size() >= 2 && data.qualification.size() <= 80
+      && (!data.keys().hasAny(['academicDegrees']) || (data.academicDegrees is string && data.academicDegrees.size() <= 1000))
+      && data.nmcRegNo is string && data.nmcRegNo.size() >= 4 && data.nmcRegNo.size() <= 40 && data.nmcRegNo.matches('^[A-Z0-9\\-/]{4,40}$')
+      && data.nmcCouncil is string && data.nmcCouncil.size() >= 2 && data.nmcCouncil.size() <= 100
+      && data.nmcVerificationStatus in ['pending', 'verified', 'rejected']
+      && data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 65
+      && (!data.keys().hasAny(['currentEmployer']) || (data.currentEmployer is string && data.currentEmployer.size() <= 200))
+      && (!data.keys().hasAny(['previousEmployers']) || (data.previousEmployers is string && data.previousEmployers.size() <= 1000))
+      && data.currentCity is string && data.currentCity.size() >= 2 && data.currentCity.size() <= 80
+      && data.preferredCities is list && data.preferredCities.size() >= 1 && data.preferredCities.size() <= 10 && data.preferredCities[0] is string && data.preferredCities[0].size() >= 2 && data.preferredCities[0].size() <= 80
+      && (!data.keys().hasAny(['currentCtcLpa']) || (data.currentCtcLpa is number && data.currentCtcLpa >= 0 && data.currentCtcLpa <= 500))
+      && data.expectedCtcLpa is number && data.expectedCtcLpa >= 0 && data.expectedCtcLpa <= 500
+      && (!data.keys().hasAny(['noticePeriod']) || (data.noticePeriod is string && data.noticePeriod.size() <= 60))
+      && (!data.keys().hasAny(['profileHeadline']) || (data.profileHeadline is string && data.profileHeadline.size() <= 240))
+      && (!data.keys().hasAny(['hobbies']) || (data.hobbies is string && data.hobbies.size() <= 500))
+      && (!data.keys().hasAny(['languagesKnown']) || (data.languagesKnown is string && data.languagesKnown.size() <= 200))
+      && (!data.keys().hasAny(['photoDataUrl']) || (data.photoDataUrl is string && data.photoDataUrl.size() <= 65000))
+      && data.completionPercent is number && data.completionPercent >= 25 && data.completionPercent <= 100
+      && data.hasResume is bool
+      && data.resumeType in ['built', 'uploaded']
+      && data.resumeFileName is string && data.resumeFileName.size() >= 1 && data.resumeFileName.size() <= 160
+      && data.resumeSummaryText is string && data.resumeSummaryText.size() >= 30 && data.resumeSummaryText.size() <= 15000
+      && (!data.keys().hasAny(['skillsSummary']) || (data.skillsSummary is string && data.skillsSummary.size() <= 1000))
+      && (!data.keys().hasAny(['educationSummary']) || (data.educationSummary is string && data.educationSummary.size() <= 2000))
+      && (!data.keys().hasAny(['experienceSummary']) || (data.experienceSummary is string && data.experienceSummary.size() <= 4000))
+      && (!data.keys().hasAny(['publicationsSummary']) || (data.publicationsSummary is string && data.publicationsSummary.size() <= 2000))
+      && (!data.keys().hasAny(['referredByCode']) || (data.referredByCode is string && data.referredByCode.size() <= 24))
+      && (!data.keys().hasAny(['sourcePortal']) || (data.sourcePortal is string && data.sourcePortal.size() <= 80))
+      && (!data.keys().hasAny(['portal']) || (data.portal is string && data.portal.size() <= 40))
+      && (!data.keys().hasAny(['clientTag']) || (data.clientTag is string && data.clientTag.size() <= 120))
+      && (!data.keys().hasAny(['adminComment']) || (data.adminComment is string && data.adminComment.size() <= 2000))
+      && (!data.keys().hasAny(['adminReply']) || (data.adminReply is string && data.adminReply.size() <= 2000))
+      && (!data.keys().hasAny(['adminRepliedAt']) || data.adminRepliedAt is timestamp)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: EmployerProfile
+    function isValidEmployer(data) {
+      return data.keys().hasAll([
+        'uid', 'hospitalName', 'hospitalType', 'accreditation', 'city',
+        'state', 'bedCount', 'contactPerson', 'phone', 'email',
+        'verificationStatus', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'hospitalName', 'hospitalType', 'accreditation', 'city',
+        'state', 'bedCount', 'contactPerson', 'phone', 'email',
+        'verificationStatus', 'referredByCode', 'sourcePortal', 'portal', 'clientTag',
+        'adminComment', 'adminReply', 'adminRepliedAt', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.hospitalName is string && data.hospitalName.size() >= 2 && data.hospitalName.size() <= 160
+      && data.hospitalType in [
+        'Super-Specialty Hospital',
+        'Multi-Specialty Hospital',
+        'Medical College & Teaching Hospital',
+        'Corporate Hospital Chain',
+        'Trauma & Critical Care Center',
+        'Specialty Clinic / IVF / Eye'
+      ]
+      && data.accreditation is string && data.accreditation.size() >= 2 && data.accreditation.size() <= 80
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+      && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
+      && data.bedCount is number && data.bedCount >= 1 && data.bedCount <= 10000
+      && data.contactPerson is string && data.contactPerson.size() >= 2 && data.contactPerson.size() <= 120
+      && isValidPhone(data.phone)
+      && isValidEmail(data.email)
+      && data.verificationStatus in ['pending', 'verified', 'rejected']
+      && (!data.keys().hasAny(['referredByCode']) || (data.referredByCode is string && data.referredByCode.size() <= 24))
+      && (!data.keys().hasAny(['sourcePortal']) || (data.sourcePortal is string && data.sourcePortal.size() <= 80))
+      && (!data.keys().hasAny(['portal']) || (data.portal is string && data.portal.size() <= 40))
+      && (!data.keys().hasAny(['clientTag']) || (data.clientTag is string && data.clientTag.size() <= 120))
+      && (!data.keys().hasAny(['adminComment']) || (data.adminComment is string && data.adminComment.size() <= 2000))
+      && (!data.keys().hasAny(['adminReply']) || (data.adminReply is string && data.adminReply.size() <= 2000))
+      && (!data.keys().hasAny(['adminRepliedAt']) || data.adminRepliedAt is timestamp)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: MedicalJob
+    function isValidJob(data) {
+      return data.keys().hasAll([
+        'employerId', 'hospitalName', 'hospitalType', 'accreditation', 'title',
+        'specialty', 'qualification', 'city', 'state', 'minExperience',
+        'maxExperience', 'minSalaryLpa', 'maxSalaryLpa', 'employmentType',
+        'description', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'employerId', 'hospitalName', 'hospitalType', 'accreditation', 'title',
+        'specialty', 'qualification', 'city', 'state', 'minExperience',
+        'maxExperience', 'minSalaryLpa', 'maxSalaryLpa', 'employmentType',
+        'description', 'status', 'targetPortal', 'sourcePortal', 'portal', 'clientTag',
+        'isUrgent', 'openingsCount', 'publishedDate', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.employerId)
+      && data.hospitalName is string && data.hospitalName.size() >= 2 && data.hospitalName.size() <= 160
+      && data.hospitalType is string && data.hospitalType.size() >= 2 && data.hospitalType.size() <= 80
+      && data.accreditation is string && data.accreditation.size() >= 2 && data.accreditation.size() <= 80
+      && data.title is string && data.title.size() >= 4 && data.title.size() <= 160
+      && data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 80
+      && data.qualification is string && data.qualification.size() >= 2 && data.qualification.size() <= 100
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+      && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
+      && data.minExperience is number && data.minExperience >= 0 && data.minExperience <= 50
+      && data.maxExperience is number && data.maxExperience >= data.minExperience && data.maxExperience <= 60
+      && data.minSalaryLpa is number && data.minSalaryLpa >= 1 && data.minSalaryLpa <= 400
+      && data.maxSalaryLpa is number && data.maxSalaryLpa >= data.minSalaryLpa && data.maxSalaryLpa <= 500
+      && data.employmentType in [
+        'Full-Time Consultant',
+        'Medical Faculty',
+        'Senior Resident',
+        'Fellowship / Registrar',
+        'Visiting / Locum'
+      ]
+      && data.description is string && data.description.size() >= 20 && data.description.size() <= 6000
+      && data.status in ['active', 'paused', 'closed']
+      && (!data.keys().hasAny(['targetPortal']) || data.targetPortal in ['jobsnath', 'both', 'jobsnia'])
+      && (!data.keys().hasAny(['sourcePortal']) || (data.sourcePortal is string && data.sourcePortal.size() <= 80))
+      && (!data.keys().hasAny(['portal']) || (data.portal is string && data.portal.size() <= 40))
+      && (!data.keys().hasAny(['clientTag']) || (data.clientTag is string && data.clientTag.size() <= 120))
+      && (!data.keys().hasAny(['isUrgent']) || data.isUrgent is bool)
+      && (!data.keys().hasAny(['openingsCount']) || (data.openingsCount is number && data.openingsCount >= 1 && data.openingsCount <= 500))
+      && (!data.keys().hasAny(['publishedDate']) || (data.publishedDate is string && data.publishedDate.size() <= 40))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: JobApplication
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+        'jobId', 'jobTitle', 'hospitalName', 'employerId', 'candidateId',
+        'candidateName', 'candidateEmail', 'candidatePhone', 'specialty',
+        'qualification', 'nmcRegNo', 'nmcVerificationStatus', 'experienceYears',
+        'currentCity', 'resumeType', 'resumeFileName', 'resumeSummaryText',
+        'matchScore', 'coverNote', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'jobId', 'jobTitle', 'hospitalName', 'employerId', 'candidateId',
+        'candidateName', 'candidateEmail', 'candidatePhone', 'specialty',
+        'qualification', 'nmcRegNo', 'nmcVerificationStatus', 'experienceYears',
+        'currentCity', 'resumeType', 'resumeFileName', 'resumeSummaryText',
+        'matchScore', 'coverNote', 'status', 'sourcePortal', 'portal', 'clientTag',
+        'adminComment', 'adminReply', 'adminRepliedAt', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.jobId)
+      && data.jobTitle is string && data.jobTitle.size() >= 2 && data.jobTitle.size() <= 160
+      && data.hospitalName is string && data.hospitalName.size() >= 2 && data.hospitalName.size() <= 160
+      && isValidId(data.employerId)
+      && isValidId(data.candidateId)
+      && data.candidateName is string && data.candidateName.size() >= 2 && data.candidateName.size() <= 120
+      && isValidEmail(data.candidateEmail)
+      && isValidPhone(data.candidatePhone)
+      && data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 80
+      && data.qualification is string && data.qualification.size() >= 2 && data.qualification.size() <= 80
+      && data.nmcRegNo is string && data.nmcRegNo.size() >= 4 && data.nmcRegNo.size() <= 40 && data.nmcRegNo.matches('^[A-Z0-9\\-/]{4,40}$')
+      && data.nmcVerificationStatus in ['pending', 'verified', 'rejected']
+      && data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 65
+      && data.currentCity is string && data.currentCity.size() >= 2 && data.currentCity.size() <= 80
+      && data.resumeType in ['built', 'uploaded']
+      && data.resumeFileName is string && data.resumeFileName.size() <= 160
+      && data.resumeSummaryText is string && data.resumeSummaryText.size() >= 30 && data.resumeSummaryText.size() <= 15000
+      && data.matchScore is number && data.matchScore >= 0 && data.matchScore <= 100
+      && data.coverNote is string && data.coverNote.size() <= 2000
+      && data.status in ['submitted', 'shortlisted', 'interview_scheduled', 'offered', 'rejected']
+      && (!data.keys().hasAny(['sourcePortal']) || (data.sourcePortal is string && data.sourcePortal.size() <= 80))
+      && (!data.keys().hasAny(['portal']) || (data.portal is string && data.portal.size() <= 40))
+      && (!data.keys().hasAny(['clientTag']) || (data.clientTag is string && data.clientTag.size() <= 120))
+      && (!data.keys().hasAny(['adminComment']) || (data.adminComment is string && data.adminComment.size() <= 2000))
+      && (!data.keys().hasAny(['adminReply']) || (data.adminReply is string && data.adminReply.size() <= 2000))
+      && (!data.keys().hasAny(['adminRepliedAt']) || data.adminRepliedAt is timestamp)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: RequirementRequest
+    function isValidRequirementRequest(data) {
+      return data.keys().hasAll([
+        'createdByUid', 'organizationName', 'contactName', 'phone', 'email',
+        'city', 'specialtyNeeded', 'positionsCount', 'urgency',
+        'packageRange', 'notes', 'status', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'createdByUid', 'organizationName', 'contactName', 'phone', 'email',
+        'city', 'specialtyNeeded', 'positionsCount', 'urgency',
+        'packageRange', 'notes', 'status', 'sourcePortal', 'portal', 'clientTag',
+        'adminComment', 'adminReply', 'adminRepliedAt', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.createdByUid)
+      && data.organizationName is string && data.organizationName.size() >= 2 && data.organizationName.size() <= 160
+      && data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 120
+      && isValidPhone(data.phone)
+      && isValidEmail(data.email)
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+      && data.specialtyNeeded is string && data.specialtyNeeded.size() >= 2 && data.specialtyNeeded.size() <= 120
+      && data.positionsCount is number && data.positionsCount >= 1 && data.positionsCount <= 200
+      && data.urgency in ['Immediate (7 Days)', 'Within 30 Days', 'Campus Expansion / Planned']
+      && data.packageRange is string && data.packageRange.size() >= 2 && data.packageRange.size() <= 100
+      && data.notes is string && data.notes.size() <= 3000
+      && data.status in ['new', 'in_review', 'fulfilled']
+      && (!data.keys().hasAny(['sourcePortal']) || (data.sourcePortal is string && data.sourcePortal.size() <= 80))
+      && (!data.keys().hasAny(['portal']) || (data.portal is string && data.portal.size() <= 40))
+      && (!data.keys().hasAny(['clientTag']) || (data.clientTag is string && data.clientTag.size() <= 120))
+      && (!data.keys().hasAny(['adminComment']) || (data.adminComment is string && data.adminComment.size() <= 2000))
+      && (!data.keys().hasAny(['adminReply']) || (data.adminReply is string && data.adminReply.size() <= 2000))
+      && (!data.keys().hasAny(['adminRepliedAt']) || data.adminRepliedAt is timestamp)
+      && (!data.keys().hasAny(['updatedAt']) || data.updatedAt is timestamp)
+      && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: ContactInquiry
+    function isValidContactInquiry(data) {
+      return data.keys().hasAll(['createdByUid', 'name', 'email', 'phone', 'subject', 'message', 'createdAt'])
+      && data.keys().hasOnly([
+        'createdByUid', 'name', 'email', 'phone', 'subject', 'message',
+        'status', 'sourcePortal', 'portal', 'clientTag',
+        'adminComment', 'adminReply', 'adminRepliedAt', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.createdByUid)
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+      && isValidEmail(data.email)
+      && isValidPhone(data.phone)
+      && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 160
+      && data.message is string && data.message.size() >= 10 && data.message.size() <= 3000
+      && (!data.keys().hasAny(['status']) || data.status in ['new', 'in_review', 'replied', 'resolved'])
+      && (!data.keys().hasAny(['sourcePortal']) || (data.sourcePortal is string && data.sourcePortal.size() <= 80))
+      && (!data.keys().hasAny(['portal']) || (data.portal is string && data.portal.size() <= 40))
+      && (!data.keys().hasAny(['clientTag']) || (data.clientTag is string && data.clientTag.size() <= 120))
+      && (!data.keys().hasAny(['adminComment']) || (data.adminComment is string && data.adminComment.size() <= 2000))
+      && (!data.keys().hasAny(['adminReply']) || (data.adminReply is string && data.adminReply.size() <= 2000))
+      && (!data.keys().hasAny(['adminRepliedAt']) || data.adminRepliedAt is timestamp)
+      && (!data.keys().hasAny(['updatedAt']) || data.updatedAt is timestamp)
+      && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: JobAlert
+    function isValidJobAlert(data) {
+      return data.keys().hasAll(['createdByUid', 'email', 'frequency', 'category', 'city', 'state', 'jobType', 'createdAt'])
+      && data.keys().hasOnly(['createdByUid', 'email', 'frequency', 'category', 'city', 'state', 'jobType', 'createdAt'])
+      && isValidId(data.createdByUid)
+      && isValidEmail(data.email)
+      && data.frequency in ['Daily', 'Weekly', 'Instant']
+      && data.category is string && data.category.size() <= 80
+      && data.city is string && data.city.size() <= 80
+      && data.state is string && data.state.size() <= 80
+      && data.jobType is string && data.jobType.size() <= 80
+      && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: ReferralAccount (Private UID <-> JN2026/JH2026 code binding)
+    function isValidReferralAccount(data) {
+      return data.keys().hasAll([
+        'uid', 'referralCode', 'ownerRole', 'displayName', 'city', 'state',
+        'totalReferrals', 'successfulReferrals', 'totalPoints', 'redeemedPoints',
+        'pendingCashInr', 'paidCashInr', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'referralCode', 'ownerRole', 'displayName', 'city', 'state',
+        'totalReferrals', 'successfulReferrals', 'totalPoints', 'redeemedPoints',
+        'pendingCashInr', 'paidCashInr', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && isValidRefCode(data.referralCode)
+      && data.ownerRole in ['candidate', 'employer']
+      && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+      && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
+      && data.totalReferrals is number && data.totalReferrals >= 0 && data.totalReferrals <= 10000
+      && data.successfulReferrals is number && data.successfulReferrals >= 0 && data.successfulReferrals <= 10000
+      && data.totalPoints is number && data.totalPoints >= 0 && data.totalPoints <= 1000000
+      && data.redeemedPoints is number && data.redeemedPoints >= 0 && data.redeemedPoints <= 1000000
+      && data.pendingCashInr is number && data.pendingCashInr >= 0 && data.pendingCashInr <= 1000000
+      && data.paidCashInr is number && data.paidCashInr >= 0 && data.paidCashInr <= 1000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ReferralCodePublic (Publicly readable leaderboard & invite card — NO UID/email/phone)
+    function isValidReferralCodePublic(data) {
+      return data.keys().hasAll([
+        'code', 'ownerRole', 'displayName', 'city', 'state',
+        'totalReferrals', 'successfulReferrals', 'totalPoints', 'totalEarningsInr',
+        'isTopReferrer', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'code', 'ownerRole', 'displayName', 'city', 'state', 'photoDataUrl',
+        'totalReferrals', 'successfulReferrals', 'totalPoints', 'totalEarningsInr',
+        'isTopReferrer', 'createdAt', 'updatedAt'
+      ])
+      && isValidRefCode(data.code)
+      && data.ownerRole in ['candidate', 'employer']
+      && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+      && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
+      && (!data.keys().hasAny(['photoDataUrl']) || (data.photoDataUrl is string && data.photoDataUrl.size() <= 65000))
+      && data.totalReferrals is number && data.totalReferrals >= 0 && data.totalReferrals <= 10000
+      && data.successfulReferrals is number && data.successfulReferrals >= 0 && data.successfulReferrals <= 10000
+      && data.totalPoints is number && data.totalPoints >= 0 && data.totalPoints <= 1000000
+      && data.totalEarningsInr is number && data.totalEarningsInr >= 0 && data.totalEarningsInr <= 1000000
+      && data.isTopReferrer is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ReferralRecord (Tracked invites & verified registrations linked via referrerCode)
+    function isValidReferralRecord(data) {
+      return data.keys().hasAll([
+        'referrerCode', 'referrerName', 'createdByUid', 'referredName', 'referredPhone',
+        'referredType', 'status', 'pointsAwarded', 'cashRewardInr',
+        'rewardApprovalStatus', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'referrerCode', 'referrerName', 'createdByUid', 'referredUid',
+        'referredName', 'referredPhone', 'referredType', 'referredCity',
+        'appliedJobTitle', 'status', 'pointsAwarded', 'cashRewardInr',
+        'rewardApprovalStatus', 'fakeCheckNote', 'createdAt', 'updatedAt'
+      ])
+      && isValidRefCode(data.referrerCode)
+      && data.referrerName is string && data.referrerName.size() >= 2 && data.referrerName.size() <= 120
+      && isValidId(data.createdByUid)
+      && (!data.keys().hasAny(['referredUid']) || isValidId(data.referredUid))
+      && data.referredName is string && data.referredName.size() >= 2 && data.referredName.size() <= 120
+      && isValidPhone(data.referredPhone)
+      && data.referredType in ['doctor', 'hospital']
+      && (!data.keys().hasAny(['referredCity']) || (data.referredCity is string && data.referredCity.size() <= 80))
+      && (!data.keys().hasAny(['appliedJobTitle']) || (data.appliedJobTitle is string && data.appliedJobTitle.size() <= 160))
+      && data.status in ['link_clicked', 'registered', 'cv_uploaded', 'applied', 'placed', 'reward_earned', 'rejected_fake']
+      && data.pointsAwarded is number && data.pointsAwarded >= 0 && data.pointsAwarded <= 50000
+      && data.cashRewardInr is number && data.cashRewardInr >= 0 && data.cashRewardInr <= 100000
+      && data.rewardApprovalStatus in ['pending', 'approved', 'paid', 'flagged_fake']
+      && (!data.keys().hasAny(['fakeCheckNote']) || (data.fakeCheckNote is string && data.fakeCheckNote.size() <= 500))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: RewardRedemption
+    function isValidRewardRedemption(data) {
+      return data.keys().hasAll([
+        'uid', 'referralCode', 'applicantName', 'contactPhone', 'rewardOption',
+        'pointsUsed', 'equivalentInr', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'referralCode', 'applicantName', 'contactPhone', 'rewardOption',
+        'pointsUsed', 'equivalentInr', 'payoutNote', 'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && isValidRefCode(data.referralCode)
+      && data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 120
+      && isValidPhone(data.contactPhone)
+      && data.rewardOption in [
+        'Amazon Voucher',
+        'Mobile Recharge',
+        'Cash Transfer',
+        'Jobsnath Premium Membership Free'
+      ]
+      && data.pointsUsed is number && data.pointsUsed >= 100 && data.pointsUsed <= 100000
+      && data.equivalentInr is number && data.equivalentInr >= 50 && data.equivalentInr <= 100000
+      && (!data.keys().hasAny(['payoutNote']) || (data.payoutNote is string && data.payoutNote.size() <= 300))
+      && data.status in ['pending', 'approved', 'paid', 'rejected']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: EcosystemConfig (Shared Firebase Interconnect config, zero PII/secrets)
+    function isValidEcosystemConfig(data) {
+      return data.keys().hasAll([
+        'enabled', 'projectId', 'firestoreDatabaseId', 'jobsCollections',
+        'resumesCollections', 'queriesCollections', 'applicationsCollections',
+        'syncJobsInbound', 'syncJobsOutbound', 'syncResumesOutbound',
+        'syncQueriesOutbound', 'updatedByUid', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'enabled', 'projectId', 'apiKey', 'appId', 'authDomain', 'firestoreDatabaseId',
+        'jobsCollections', 'resumesCollections', 'queriesCollections', 'applicationsCollections',
+        'syncJobsInbound', 'syncJobsOutbound', 'syncResumesOutbound',
+        'syncQueriesOutbound', 'updatedByUid', 'updatedAt'
+      ])
+      && data.enabled is bool
+      && data.projectId is string && data.projectId.size() >= 3 && data.projectId.size() <= 128
+      && (!data.keys().hasAny(['apiKey']) || (data.apiKey is string && data.apiKey.size() <= 160))
+      && (!data.keys().hasAny(['appId']) || (data.appId is string && data.appId.size() <= 160))
+      && (!data.keys().hasAny(['authDomain']) || (data.authDomain is string && data.authDomain.size() <= 160))
+      && data.firestoreDatabaseId is string && data.firestoreDatabaseId.size() >= 1 && data.firestoreDatabaseId.size() <= 128
+      && data.jobsCollections is string && data.jobsCollections.size() >= 1 && data.jobsCollections.size() <= 200
+      && data.resumesCollections is string && data.resumesCollections.size() >= 1 && data.resumesCollections.size() <= 200
+      && data.queriesCollections is string && data.queriesCollections.size() >= 1 && data.queriesCollections.size() <= 200
+      && data.applicationsCollections is string && data.applicationsCollections.size() >= 1 && data.applicationsCollections.size() <= 200
+      && data.syncJobsInbound is bool
+      && data.syncJobsOutbound is bool
+      && data.syncResumesOutbound is bool
+      && data.syncQueriesOutbound is bool
+      && isValidId(data.updatedByUid)
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: EcosystemSyncLog
+    function isValidEcosystemSyncLog(data) {
+      return data.keys().hasAll([
+        'createdByUid', 'direction', 'entityType', 'sourcePortal', 'targetPortals',
+        'recordId', 'recordTitle', 'status', 'detail', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'createdByUid', 'direction', 'entityType', 'sourcePortal', 'targetPortals',
+        'recordId', 'recordTitle', 'status', 'detail', 'createdAt'
+      ])
+      && isValidId(data.createdByUid)
+      && data.direction in ['outbound', 'inbound']
+      && data.entityType in ['job', 'resume', 'client_query', 'application']
+      && data.sourcePortal is string && data.sourcePortal.size() >= 2 && data.sourcePortal.size() <= 60
+      && data.targetPortals is list && data.targetPortals.size() >= 1 && data.targetPortals.size() <= 10 && data.targetPortals[0] is string && data.targetPortals[0].size() >= 2 && data.targetPortals[0].size() <= 60
+      && data.recordId is string && data.recordId.size() >= 1 && data.recordId.size() <= 128
+      && data.recordTitle is string && data.recordTitle.size() >= 2 && data.recordTitle.size() <= 200
+      && data.status in ['synced', 'local_only', 'error']
+      && data.detail is string && data.detail.size() <= 600
+      && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: CompanyRequirement (VCS Command Center tagged mirror)
+    function isValidCompanyRequirement(data) {
+      return data.keys().hasAll([
+        'createdByUid', 'organizationName', 'contactName', 'phone', 'email',
+        'city', 'specialtyNeeded', 'positionsCount', 'status',
+        'sourcePortal', 'portal', 'clientTag', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'createdByUid', 'organizationName', 'contactName', 'phone', 'email',
+        'city', 'specialtyNeeded', 'positionsCount', 'urgency',
+        'packageRange', 'notes', 'status', 'sourcePortal', 'portal', 'clientTag', 'createdAt'
+      ])
+      && isValidId(data.createdByUid)
+      && data.organizationName is string && data.organizationName.size() >= 2 && data.organizationName.size() <= 160
+      && data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 120
+      && isValidPhone(data.phone)
+      && isValidEmail(data.email)
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+      && data.specialtyNeeded is string && data.specialtyNeeded.size() >= 2 && data.specialtyNeeded.size() <= 120
+      && data.positionsCount is number && data.positionsCount >= 1 && data.positionsCount <= 200
+      && (!data.keys().hasAny(['urgency']) || (data.urgency is string && data.urgency.size() <= 80))
+      && (!data.keys().hasAny(['packageRange']) || (data.packageRange is string && data.packageRange.size() <= 100))
+      && (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 3000))
+      && data.status in ['new', 'in_review', 'fulfilled']
+      && data.sourcePortal is string && data.sourcePortal.size() >= 2 && data.sourcePortal.size() <= 80
+      && data.portal is string && data.portal.size() >= 2 && data.portal.size() <= 40
+      && data.clientTag is string && data.clientTag.size() >= 2 && data.clientTag.size() <= 120
+      && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: ClientQuery (VCS Command Center tagged mirror)
+    function isValidClientQuery(data) {
+      return data.keys().hasAll([
+        'createdByUid', 'name', 'email', 'phone', 'subject', 'message',
+        'sourcePortal', 'portal', 'clientTag', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'createdByUid', 'name', 'email', 'phone', 'subject', 'message',
+        'sourcePortal', 'portal', 'clientTag', 'createdAt'
+      ])
+      && isValidId(data.createdByUid)
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 160
+      && isValidEmail(data.email)
+      && isValidPhone(data.phone)
+      && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 200
+      && data.message is string && data.message.size() >= 2 && data.message.size() <= 3000
+      && data.sourcePortal is string && data.sourcePortal.size() >= 2 && data.sourcePortal.size() <= 80
+      && data.portal is string && data.portal.size() >= 2 && data.portal.size() <= 40
+      && data.clientTag is string && data.clientTag.size() >= 2 && data.clientTag.size() <= 120
+      && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: ResumeGodamEntry (Shared Resume Bank entry)
+    function isValidResumeGodamEntry(data) {
+      return data.keys().hasAll([
+        'uid', 'fullName', 'email', 'phone', 'specialty', 'qualification',
+        'currentCity', 'resumeFileName', 'resumeSummaryText',
+        'sourcePortal', 'portal', 'clientTag', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'fullName', 'email', 'phone', 'specialty', 'qualification',
+        'nmcRegNo', 'currentCity', 'experienceYears', 'expectedCtcLpa',
+        'resumeFileName', 'resumeSummaryText', 'sourcePortal', 'portal',
+        'clientTag', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+      && isValidEmail(data.email)
+      && isValidPhone(data.phone)
+      && data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 80
+      && data.qualification is string && data.qualification.size() >= 2 && data.qualification.size() <= 160
+      && (!data.keys().hasAny(['nmcRegNo']) || (data.nmcRegNo is string && data.nmcRegNo.size() >= 4 && data.nmcRegNo.size() <= 40))
+      && data.currentCity is string && data.currentCity.size() >= 2 && data.currentCity.size() <= 80
+      && (!data.keys().hasAny(['experienceYears']) || (data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 65))
+      && (!data.keys().hasAny(['expectedCtcLpa']) || (data.expectedCtcLpa is number && data.expectedCtcLpa >= 0 && data.expectedCtcLpa <= 500))
+      && data.resumeFileName is string && data.resumeFileName.size() >= 1 && data.resumeFileName.size() <= 160
+      && data.resumeSummaryText is string && data.resumeSummaryText.size() >= 20 && data.resumeSummaryText.size() <= 15000
+      && data.sourcePortal is string && data.sourcePortal.size() >= 2 && data.sourcePortal.size() <= 80
+      && data.portal is string && data.portal.size() >= 2 && data.portal.size() <= 40
+      && data.clientTag is string && data.clientTag.size() >= 2 && data.clientTag.size() <= 120
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: PortalUser (Shared VCS Command Center user registry)
+    function isValidPortalUser(data) {
+      return data.keys().hasAll([
+        'uid', 'role', 'displayName', 'email', 'phone',
+        'sourcePortal', 'portal', 'clientTag', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'role', 'displayName', 'email', 'phone', 'city',
+        'sourcePortal', 'portal', 'clientTag', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.role in ['candidate', 'employer']
+      && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 160
+      && isValidEmail(data.email)
+      && isValidPhone(data.phone)
+      && (!data.keys().hasAny(['city']) || (data.city is string && data.city.size() <= 80))
+      && data.sourcePortal is string && data.sourcePortal.size() >= 2 && data.sourcePortal.size() <= 80
+      && data.portal is string && data.portal.size() >= 2 && data.portal.size() <= 40
+      && data.clientTag is string && data.clientTag.size() >= 2 && data.clientTag.size() <= 120
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Connection validation probe
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admin registry (read-only)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, write: if false;
+    }
+
+    // Candidates collection (Strict PII isolation, 25% min completion & mandatory resume gate)
+    match /candidates/{candidateId} {
+      allow get: if isValidId(candidateId) && (isOwner(candidateId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(candidateId)
+        && isVerifiedUser()
+        && isOwner(candidateId)
+        && isValidCandidate(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().hasResume == true
+        && incoming().completionPercent >= 25
+        && incoming().nmcVerificationStatus == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(candidateId)
+        && isVerifiedUser()
+        && isValidCandidate(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(candidateId)
+            && incoming().hasResume == true
+            && incoming().completionPercent >= 25
+            && incoming().nmcVerificationStatus == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'fatherName', 'email', 'phone', 'dateOfBirth',
+              'gender', 'maritalStatus', 'fullAddress', 'pinCode', 'specialty',
+              'qualification', 'academicDegrees', 'nmcRegNo', 'nmcCouncil',
+              'nmcVerificationStatus', 'experienceYears', 'currentEmployer',
+              'previousEmployers', 'currentCity', 'preferredCities', 'currentCtcLpa',
+              'expectedCtcLpa', 'noticePeriod', 'profileHeadline', 'hobbies',
+              'languagesKnown', 'photoDataUrl', 'completionPercent', 'hasResume',
+              'resumeType', 'resumeFileName', 'resumeSummaryText', 'skillsSummary',
+              'educationSummary', 'experienceSummary', 'publicationsSummary',
+              'referredByCode', 'sourcePortal', 'portal', 'clientTag', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(candidateId) && (isOwner(candidateId) || isAdmin());
+    }
+
+    // Employers collection (Hospitals & Medical Colleges)
+    match /employers/{employerId} {
+      allow get: if isValidId(employerId) && (isOwner(employerId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(employerId)
+        && isVerifiedUser()
+        && isOwner(employerId)
+        && isValidEmployer(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().verificationStatus == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(employerId)
+        && isVerifiedUser()
+        && isValidEmployer(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(employerId)
+            && incoming().verificationStatus == existing().verificationStatus
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'hospitalName', 'hospitalType', 'accreditation', 'city',
+              'state', 'bedCount', 'contactPerson', 'phone', 'email',
+              'referredByCode', 'sourcePortal', 'portal', 'clientTag', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(employerId) && (isOwner(employerId) || isAdmin());
+    }
+
+    // Jobs collection (Publicly readable active openings; scoped owner/admin writes)
+    match /jobs/{jobId} {
+      allow get: if isValidId(jobId) && (
+        existing().status == 'active' ||
+        (isSignedIn() && (existing().employerId == request.auth.uid || isAdmin()))
+      );
+      allow list: if existing().status == 'active' ||
+        (isSignedIn() && (existing().employerId == request.auth.uid || isAdmin()));
+      allow create: if isValidId(jobId)
+        && isVerifiedUser()
+        && isValidJob(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            incoming().employerId == request.auth.uid
+            && exists(/databases/$(database)/documents/employers/$(request.auth.uid))
+          )
+        );
+      allow update: if isValidId(jobId)
+        && isVerifiedUser()
+        && isValidJob(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().employerId == request.auth.uid
+            && incoming().employerId == existing().employerId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'specialty', 'qualification', 'city', 'state',
+              'minExperience', 'maxExperience', 'minSalaryLpa', 'maxSalaryLpa',
+              'employmentType', 'description', 'status', 'targetPortal',
+              'sourcePortal', 'portal', 'clientTag', 'isUrgent', 'openingsCount',
+              'publishedDate', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(jobId) && isVerifiedUser() && (existing().employerId == request.auth.uid || isAdmin());
+    }
+
+    // Applications collection (Mandatory resume gate & Master Gate relational check)
+    match /applications/{applicationId} {
+      allow get: if isValidId(applicationId) && isSignedIn() && (
+        existing().candidateId == request.auth.uid ||
+        existing().employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().candidateId == request.auth.uid ||
+        existing().employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(applicationId)
+        && isVerifiedUser()
+        && isValidApplication(incoming())
+        && incoming().candidateId == request.auth.uid
+        && incoming().status == 'submitted'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/candidates/$(request.auth.uid))
+        && get(/databases/$(database)/documents/candidates/$(request.auth.uid)).data.hasResume == true
+        && exists(/databases/$(database)/documents/jobs/$(incoming().jobId))
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.status == 'active'
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.employerId == incoming().employerId;
+      allow update: if isValidId(applicationId)
+        && isVerifiedUser()
+        && isValidApplication(incoming())
+        && incoming().jobId == existing().jobId
+        && incoming().employerId == existing().employerId
+        && incoming().candidateId == existing().candidateId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().employerId == request.auth.uid
+            && !(existing().status in ['offered', 'rejected'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(applicationId) && isVerifiedUser() && (existing().candidateId == request.auth.uid || isAdmin());
+    }
+
+    // Requirement Requests ("Submit Requirements" — visible in full to owner and Admin)
+    match /requirementRequests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && isValidRequirementRequest(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidRequirementRequest(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminComment', 'adminReply', 'adminRepliedAt', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // Contact Inquiries (Visible in full to owner and Admin)
+    match /contactInquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidContactInquiry(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isAdmin()
+        && isValidContactInquiry(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // Job Alerts
+    match /jobAlerts/{alertId} {
+      allow get: if isValidId(alertId) && isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(alertId)
+        && isSignedIn()
+        && isValidJobAlert(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(alertId)
+        && isSignedIn()
+        && existing().createdByUid == request.auth.uid
+        && isValidJobAlert(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['frequency', 'category', 'city', 'state', 'jobType']);
+      allow delete: if isValidId(alertId) && isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+    }
+
+    // Private Referral Accounts (UID strictly isolated; binds user to JN2026-XXXX / JH2026-XXXX)
+    match /referralAccounts/{accountId} {
+      allow get: if isValidId(accountId) && (isOwner(accountId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(accountId)
+        && isVerifiedUser()
+        && isOwner(accountId)
+        && isValidReferralAccount(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().totalReferrals == 0
+        && incoming().successfulReferrals == 0
+        && incoming().totalPoints == 0
+        && incoming().redeemedPoints == 0
+        && incoming().pendingCashInr == 0
+        && incoming().paidCashInr == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(accountId)
+        && isVerifiedUser()
+        && isValidReferralAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().referralCode == existing().referralCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(accountId)
+            && incoming().ownerRole == existing().ownerRole
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'city', 'state', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(accountId) && isAdmin();
+    }
+
+    // Public Referral Codes & Top-10 Leaderboard Projection (No UID/email/phone PII)
+    match /referralCodes/{code} {
+      allow get, list: if existing().code is string;
+      allow create: if isValidId(code)
+        && isVerifiedUser()
+        && isValidReferralCodePublic(incoming())
+        && incoming().code == code
+        && incoming().totalReferrals == 0
+        && incoming().successfulReferrals == 0
+        && incoming().totalPoints == 0
+        && incoming().totalEarningsInr == 0
+        && incoming().isTopReferrer == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/referralAccounts/$(request.auth.uid))
+        && get(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)).data.referralCode == code;
+      allow update: if isValidId(code)
+        && isVerifiedUser()
+        && isValidReferralCodePublic(incoming())
+        && incoming().code == existing().code
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/referralAccounts/$(request.auth.uid))
+            && get(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)).data.referralCode == code
+            && incoming().isTopReferrer == existing().isTopReferrer
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'city', 'state', 'photoDataUrl',
+              'totalReferrals', 'successfulReferrals', 'totalPoints',
+              'totalEarningsInr', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(code) && isAdmin();
+    }
+
+    // Tracked Referrals Collection (Linked by JN2026 / JH2026 referrerCode; blocks self-referrals)
+    match /referrals/{referralId} {
+      allow get: if isValidId(referralId) && isSignedIn() && (
+        isAdmin() ||
+        existing().createdByUid == request.auth.uid ||
+        (existing().keys().hasAny(['referredUid']) && existing().referredUid == request.auth.uid) ||
+        (
+          exists(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)) &&
+          existing().referrerCode == get(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)).data.referralCode
+        )
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        existing().createdByUid == request.auth.uid ||
+        (existing().keys().hasAny(['referredUid']) && existing().referredUid == request.auth.uid) ||
+        (
+          exists(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)) &&
+          existing().referrerCode == get(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)).data.referralCode
+        )
+      );
+      allow create: if isValidId(referralId)
+        && isVerifiedUser()
+        && isValidReferralRecord(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().rewardApprovalStatus == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/referralCodes/$(incoming().referrerCode))
+        && (
+          // Referrer logging a friend invite
+          (
+            incoming().status == 'link_clicked'
+            && incoming().pointsAwarded == 0
+            && incoming().cashRewardInr == 0
+            && !incoming().keys().hasAny(['referredUid'])
+            && exists(/databases/$(database)/documents/referralAccounts/$(request.auth.uid))
+            && get(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)).data.referralCode == incoming().referrerCode
+          ) ||
+          // Referred doctor or hospital registering via JN2026/JH2026 referral link (no self-referral)
+          (
+            incoming().status in ['registered', 'cv_uploaded']
+            && incoming().keys().hasAny(['referredUid'])
+            && incoming().referredUid == request.auth.uid
+            && incoming().pointsAwarded <= 1000
+            && incoming().cashRewardInr == 0
+            && (
+              !exists(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)) ||
+              get(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)).data.referralCode != incoming().referrerCode
+            )
+          )
+        );
+      allow update: if isValidId(referralId)
+        && isVerifiedUser()
+        && isValidReferralRecord(incoming())
+        && incoming().referrerCode == existing().referrerCode
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().keys().hasAny(['referredUid'])
+            && existing().referredUid == request.auth.uid
+            && !(existing().status in ['reward_earned', 'rejected_fake'])
+            && incoming().pointsAwarded == existing().pointsAwarded
+            && incoming().cashRewardInr == existing().cashRewardInr
+            && incoming().rewardApprovalStatus == existing().rewardApprovalStatus
+            && incoming().status in ['registered', 'cv_uploaded', 'applied']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'appliedJobTitle', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(referralId) && isAdmin();
+    }
+
+    // Reward Redemptions Collection
+    match /rewardRedemptions/{redemptionId} {
+      allow get: if isValidId(redemptionId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(redemptionId)
+        && isVerifiedUser()
+        && isValidRewardRedemption(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/referralAccounts/$(request.auth.uid))
+        && get(/databases/$(database)/documents/referralAccounts/$(request.auth.uid)).data.referralCode == incoming().referralCode;
+      allow update: if isValidId(redemptionId)
+        && isAdmin()
+        && isValidRewardRedemption(incoming())
+        && incoming().uid == existing().uid
+        && incoming().referralCode == existing().referralCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'payoutNote', 'updatedAt']);
+      allow delete: if isValidId(redemptionId) && isAdmin();
+    }
+
+    // Shared Ecosystem Interconnect Configuration (Resume Godam · CRM · JobsNia.com)
+    match /ecosystemConfig/{configId} {
+      allow get: if isValidId(configId) && (isAdmin() || (configId == 'shared' && existing().enabled == true));
+      allow list: if isAdmin();
+      allow create: if isValidId(configId)
+        && isAdmin()
+        && isValidEcosystemConfig(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(configId)
+        && isAdmin()
+        && isValidEcosystemConfig(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    // Real-time Ecosystem Sync Activity Logs
+    match /ecosystemSyncLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && (isAdmin() || existing().createdByUid == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || existing().createdByUid == request.auth.uid);
+      allow create: if isValidId(logId)
+        && isVerifiedUser()
+        && isValidEcosystemSyncLog(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(logId) && isAdmin();
+    }
+
+    // Company Requirements (Tagged JobsNath mirror for VCS Command Center)
+    match /company_requirements/{requirementId} {
+      allow get: if isValidId(requirementId) && isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(requirementId)
+        && isVerifiedUser()
+        && isValidCompanyRequirement(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(requirementId)
+        && isAdmin()
+        && isValidCompanyRequirement(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(requirementId) && isAdmin();
+    }
+
+    // Client Queries (Tagged JobsNath hospital & contact inquiries for VCS Command Center)
+    match /client_queries/{queryId} {
+      allow get: if isValidId(queryId) && isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(queryId)
+        && isVerifiedUser()
+        && isValidClientQuery(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(queryId)
+        && isVerifiedUser()
+        && isValidClientQuery(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && (isAdmin() || existing().createdByUid == request.auth.uid);
+      allow delete: if isValidId(queryId) && isAdmin();
+    }
+
+    // Resume Godam Mirror Collection (Doctor CVs tagged for VCS Command Center)
+    match /resume_godam/{resumeId} {
+      allow get: if isValidId(resumeId) && (isOwner(resumeId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(resumeId)
+        && isVerifiedUser()
+        && isOwner(resumeId)
+        && isValidResumeGodamEntry(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(resumeId)
+        && isVerifiedUser()
+        && isValidResumeGodamEntry(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || isOwner(resumeId));
+      allow delete: if isValidId(resumeId) && (isOwner(resumeId) || isAdmin());
+    }
+
+    // Portal Users Collection (Tagged JobsNath identities for VCS Command Center)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidPortalUser(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidPortalUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || isOwner(userId));
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // Portal Settings (Catalog & Home Job Visibility Overrides controlled by Admin)
+    function isValidPortalSettings(data) {
+      return data.keys().hasAll(['hiddenJobIds', 'updatedByUid', 'updatedAt'])
+      && data.keys().hasOnly(['hiddenJobIds', 'updatedByUid', 'updatedAt'])
+      && data.hiddenJobIds is list
+      && data.hiddenJobIds.size() <= 200
+      && (data.hiddenJobIds.size() == 0 || (data.hiddenJobIds[0] is string && data.hiddenJobIds[0].size() >= 1 && data.hiddenJobIds[0].size() <= 128))
+      && isValidId(data.updatedByUid)
+      && data.updatedAt is timestamp;
+    }
+
+    match /portalSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'catalogControl' || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(settingId)
+        && isAdmin()
+        && isValidPortalSettings(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+  }
+}

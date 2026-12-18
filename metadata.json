@@ -1,0 +1,6 @@
+{
+  "name": "JobsNath.com — Pan-India Doctors & Hospital Recruitment Portal",
+  "description": "World-class Pan-India Doctors Jobs & Hospital Staffing Portal by Vardhman Consultancy Services (Since 2012), Vaishali Nagar, Jaipur. Featuring AI job matching, NMC doctor verification, Resume Builder, and Hospital Dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

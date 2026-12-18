@@ -1,0 +1,647 @@
+{
+  "entities": {
+    "CandidateProfile": {
+      "title": "CandidateProfile",
+      "description": "Comprehensive Naukri-style doctor and medical candidate profile with mandatory resume, photo, completion percentage, family/academic/employment history, and NMC verification",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "dateOfBirth": { "type": "string", "maxLength": 30 },
+        "gender": { "type": "string", "maxLength": 30 },
+        "maritalStatus": { "type": "string", "maxLength": 30 },
+        "fullAddress": { "type": "string", "maxLength": 400 },
+        "pinCode": { "type": "string", "maxLength": 16 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "qualification": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "academicDegrees": { "type": "string", "maxLength": 1000 },
+        "nmcRegNo": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Z0-9\\-/]{4,40}$" },
+        "nmcCouncil": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nmcVerificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "experienceYears": { "type": "number" },
+        "currentEmployer": { "type": "string", "maxLength": 200 },
+        "previousEmployers": { "type": "string", "maxLength": 1000 },
+        "currentCity": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "preferredCities": { "type": "array", "description": "Up to 10 preferred cities" },
+        "currentCtcLpa": { "type": "number" },
+        "expectedCtcLpa": { "type": "number" },
+        "noticePeriod": { "type": "string", "maxLength": 60 },
+        "profileHeadline": { "type": "string", "maxLength": 240 },
+        "hobbies": { "type": "string", "maxLength": 500 },
+        "languagesKnown": { "type": "string", "maxLength": 200 },
+        "photoDataUrl": { "type": "string", "maxLength": 65000 },
+        "completionPercent": { "type": "number" },
+        "hasResume": { "type": "boolean" },
+        "resumeType": { "type": "string", "enum": ["built", "uploaded"] },
+        "resumeFileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "resumeSummaryText": { "type": "string", "minLength": 30, "maxLength": 15000 },
+        "skillsSummary": { "type": "string", "maxLength": 1000 },
+        "educationSummary": { "type": "string", "maxLength": 2000 },
+        "experienceSummary": { "type": "string", "maxLength": 4000 },
+        "publicationsSummary": { "type": "string", "maxLength": 2000 },
+        "referredByCode": { "type": "string", "maxLength": 24 },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "adminComment": { "type": "string", "maxLength": 2000 },
+        "adminReply": { "type": "string", "maxLength": 2000 },
+        "adminRepliedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "phone",
+        "specialty",
+        "qualification",
+        "nmcRegNo",
+        "nmcCouncil",
+        "nmcVerificationStatus",
+        "experienceYears",
+        "currentCity",
+        "preferredCities",
+        "expectedCtcLpa",
+        "completionPercent",
+        "hasResume",
+        "resumeType",
+        "resumeFileName",
+        "resumeSummaryText",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmployerProfile": {
+      "title": "EmployerProfile",
+      "description": "Hospital, medical college, or diagnostic healthcare employer profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hospitalName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "hospitalType": {
+          "type": "string",
+          "enum": ["Super-Specialty Hospital", "Multi-Specialty Hospital", "Medical College & Teaching Hospital", "Corporate Hospital Chain", "Trauma & Critical Care Center", "Specialty Clinic / IVF / Eye"]
+        },
+        "accreditation": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "bedCount": { "type": "number" },
+        "contactPerson": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "referredByCode": { "type": "string", "maxLength": 24 },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "adminComment": { "type": "string", "maxLength": 2000 },
+        "adminReply": { "type": "string", "maxLength": 2000 },
+        "adminRepliedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "hospitalName",
+        "hospitalType",
+        "accreditation",
+        "city",
+        "state",
+        "bedCount",
+        "contactPerson",
+        "phone",
+        "email",
+        "verificationStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MedicalJob": {
+      "title": "MedicalJob",
+      "description": "Doctor or medical faculty job opening posted by a registered hospital employer",
+      "type": "object",
+      "properties": {
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hospitalName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "hospitalType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "accreditation": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "qualification": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "minExperience": { "type": "number" },
+        "maxExperience": { "type": "number" },
+        "minSalaryLpa": { "type": "number" },
+        "maxSalaryLpa": { "type": "number" },
+        "employmentType": { "type": "string", "enum": ["Full-Time Consultant", "Medical Faculty", "Senior Resident", "Fellowship / Registrar", "Visiting / Locum"] },
+        "description": { "type": "string", "minLength": 20, "maxLength": 6000 },
+        "status": { "type": "string", "enum": ["active", "paused", "closed"] },
+        "targetPortal": { "type": "string", "enum": ["jobsnath", "both", "jobsnia"] },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "isUrgent": { "type": "boolean" },
+        "openingsCount": { "type": "number" },
+        "publishedDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "employerId",
+        "hospitalName",
+        "hospitalType",
+        "accreditation",
+        "title",
+        "specialty",
+        "qualification",
+        "city",
+        "state",
+        "minExperience",
+        "maxExperience",
+        "minSalaryLpa",
+        "maxSalaryLpa",
+        "employmentType",
+        "description",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Doctor application to a hospital job requiring a mandatory resume",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "hospitalName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "candidateEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "candidatePhone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "qualification": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "nmcRegNo": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Z0-9\\-/]{4,40}$" },
+        "nmcVerificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "experienceYears": { "type": "number" },
+        "currentCity": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "resumeType": { "type": "string", "enum": ["built", "uploaded"] },
+        "resumeFileName": { "type": "string", "maxLength": 160 },
+        "resumeSummaryText": { "type": "string", "minLength": 30, "maxLength": 15000 },
+        "matchScore": { "type": "number" },
+        "coverNote": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["submitted", "shortlisted", "interview_scheduled", "offered", "rejected"] },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "adminComment": { "type": "string", "maxLength": 2000 },
+        "adminReply": { "type": "string", "maxLength": 2000 },
+        "adminRepliedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "jobId",
+        "jobTitle",
+        "hospitalName",
+        "employerId",
+        "candidateId",
+        "candidateName",
+        "candidateEmail",
+        "candidatePhone",
+        "specialty",
+        "qualification",
+        "nmcRegNo",
+        "nmcVerificationStatus",
+        "experienceYears",
+        "currentCity",
+        "resumeType",
+        "resumeFileName",
+        "resumeSummaryText",
+        "matchScore",
+        "coverNote",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RequirementRequest": {
+      "title": "RequirementRequest",
+      "description": "Hospital staffing mandate submitted to Vardhman Consultancy Services",
+      "type": "object",
+      "properties": {
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "specialtyNeeded": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "positionsCount": { "type": "number" },
+        "urgency": { "type": "string", "enum": ["Immediate (7 Days)", "Within 30 Days", "Campus Expansion / Planned"] },
+        "packageRange": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "in_review", "fulfilled"] },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "adminComment": { "type": "string", "maxLength": 2000 },
+        "adminReply": { "type": "string", "maxLength": 2000 },
+        "adminRepliedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "createdByUid",
+        "organizationName",
+        "contactName",
+        "phone",
+        "email",
+        "city",
+        "specialtyNeeded",
+        "positionsCount",
+        "urgency",
+        "packageRange",
+        "notes",
+        "status",
+        "createdAt"
+      ]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "General inquiry submitted from the Contact Us page",
+      "type": "object",
+      "properties": {
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "in_review", "replied", "resolved"] },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "adminComment": { "type": "string", "maxLength": 2000 },
+        "adminReply": { "type": "string", "maxLength": 2000 },
+        "adminRepliedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdByUid", "name", "email", "phone", "subject", "message", "createdAt"]
+    },
+    "JobAlert": {
+      "title": "JobAlert",
+      "description": "Email job alert subscription tied to refine search filters",
+      "type": "object",
+      "properties": {
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "frequency": { "type": "string", "enum": ["Daily", "Weekly", "Instant"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "jobType": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdByUid", "email", "frequency", "category", "city", "state", "jobType", "createdAt"]
+    },
+    "ReferralAccount": {
+      "title": "ReferralAccount",
+      "description": "Private referral wallet and unique JN2026/JH2026 code binding keyed by user UID; never exposed publicly",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referralCode": { "type": "string", "minLength": 8, "maxLength": 24, "pattern": "^J[NH]2026-[0-9]{4,8}$" },
+        "ownerRole": { "type": "string", "enum": ["candidate", "employer"] },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "totalReferrals": { "type": "number" },
+        "successfulReferrals": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "redeemedPoints": { "type": "number" },
+        "pendingCashInr": { "type": "number" },
+        "paidCashInr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "referralCode", "ownerRole", "displayName", "city", "state",
+        "totalReferrals", "successfulReferrals", "totalPoints", "redeemedPoints",
+        "pendingCashInr", "paidCashInr", "createdAt", "updatedAt"
+      ]
+    },
+    "ReferralCodePublic": {
+      "title": "ReferralCodePublic",
+      "description": "Publicly resolvable referral code & leaderboard summary without Firebase UID, email, or phone PII",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 8, "maxLength": 24, "pattern": "^J[NH]2026-[0-9]{4,8}$" },
+        "ownerRole": { "type": "string", "enum": ["candidate", "employer"] },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "photoDataUrl": { "type": "string", "maxLength": 65000 },
+        "totalReferrals": { "type": "number" },
+        "successfulReferrals": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "totalEarningsInr": { "type": "number" },
+        "isTopReferrer": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code", "ownerRole", "displayName", "city", "state",
+        "totalReferrals", "successfulReferrals", "totalPoints", "totalEarningsInr",
+        "isTopReferrer", "createdAt", "updatedAt"
+      ]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Tracked doctor-to-doctor or hospital-to-hospital referral linked via JN2026/JH2026 referrerCode",
+      "type": "object",
+      "properties": {
+        "referrerCode": { "type": "string", "minLength": 8, "maxLength": 24, "pattern": "^J[NH]2026-[0-9]{4,8}$" },
+        "referrerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredUid": { "type": "string", "maxLength": 128 },
+        "referredName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "referredPhone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "referredType": { "type": "string", "enum": ["doctor", "hospital"] },
+        "referredCity": { "type": "string", "maxLength": 80 },
+        "appliedJobTitle": { "type": "string", "maxLength": 160 },
+        "status": {
+          "type": "string",
+          "enum": ["link_clicked", "registered", "cv_uploaded", "applied", "placed", "reward_earned", "rejected_fake"]
+        },
+        "pointsAwarded": { "type": "number" },
+        "cashRewardInr": { "type": "number" },
+        "rewardApprovalStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "paid", "flagged_fake"]
+        },
+        "fakeCheckNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referrerCode", "referrerName", "createdByUid", "referredName", "referredPhone",
+        "referredType", "status", "pointsAwarded", "cashRewardInr",
+        "rewardApprovalStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "RewardRedemption": {
+      "title": "RewardRedemption",
+      "description": "Points redemption request for Amazon Voucher, Mobile Recharge, Cash Transfer, or Jobsnath Premium Membership",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referralCode": { "type": "string", "minLength": 8, "maxLength": 24, "pattern": "^J[NH]2026-[0-9]{4,8}$" },
+        "applicantName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactPhone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "rewardOption": {
+          "type": "string",
+          "enum": ["Amazon Voucher", "Mobile Recharge", "Cash Transfer", "Jobsnath Premium Membership Free"]
+        },
+        "pointsUsed": { "type": "number" },
+        "equivalentInr": { "type": "number" },
+        "payoutNote": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "paid", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "referralCode", "applicantName", "contactPhone", "rewardOption",
+        "pointsUsed", "equivalentInr", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "EcosystemConfig": {
+      "title": "EcosystemConfig",
+      "description": "Shared Firebase interconnection config linking JobsNath.com with Resume Godam, CRM, and JobsNia.com",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "projectId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "apiKey": { "type": "string", "maxLength": 160 },
+        "appId": { "type": "string", "maxLength": 160 },
+        "authDomain": { "type": "string", "maxLength": 160 },
+        "firestoreDatabaseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "jobsCollections": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "resumesCollections": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "queriesCollections": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "applicationsCollections": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "syncJobsInbound": { "type": "boolean" },
+        "syncJobsOutbound": { "type": "boolean" },
+        "syncResumesOutbound": { "type": "boolean" },
+        "syncQueriesOutbound": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "enabled", "projectId", "firestoreDatabaseId", "jobsCollections",
+        "resumesCollections", "queriesCollections", "applicationsCollections",
+        "syncJobsInbound", "syncJobsOutbound", "syncResumesOutbound",
+        "syncQueriesOutbound", "updatedByUid", "updatedAt"
+      ]
+    },
+    "EcosystemSyncLog": {
+      "title": "EcosystemSyncLog",
+      "description": "Audit log of real-time bidirectional sync events between JobsNath.com, Resume Godam, CRM, and JobsNia.com",
+      "type": "object",
+      "properties": {
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "direction": { "type": "string", "enum": ["outbound", "inbound"] },
+        "entityType": { "type": "string", "enum": ["job", "resume", "client_query", "application"] },
+        "sourcePortal": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetPortals": { "type": "array", "description": "Up to 10 synced ecosystem portal targets" },
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recordTitle": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["synced", "local_only", "error"] },
+        "detail": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "createdByUid", "direction", "entityType", "sourcePortal", "targetPortals",
+        "recordId", "recordTitle", "status", "detail", "createdAt"
+      ]
+    },
+    "CompanyRequirement": {
+      "title": "CompanyRequirement",
+      "description": "Tagged hospital requirement mirror for VCS Command Center",
+      "type": "object",
+      "properties": {
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "specialtyNeeded": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "positionsCount": { "type": "number" },
+        "urgency": { "type": "string", "maxLength": 80 },
+        "packageRange": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "in_review", "fulfilled"] },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdByUid", "organizationName", "contactName", "phone", "email", "city", "specialtyNeeded", "positionsCount", "status", "sourcePortal", "portal", "clientTag", "createdAt"]
+    },
+    "ClientQuery": {
+      "title": "ClientQuery",
+      "description": "Tagged hospital or contact inquiry mirror for VCS Command Center",
+      "type": "object",
+      "properties": {
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 3000 },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdByUid", "name", "email", "phone", "subject", "message", "sourcePortal", "portal", "clientTag", "createdAt"]
+    },
+    "ResumeGodamEntry": {
+      "title": "ResumeGodamEntry",
+      "description": "Doctor CV entry synced to shared resume_godam collection",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "qualification": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "nmcRegNo": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "currentCity": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "experienceYears": { "type": "number" },
+        "expectedCtcLpa": { "type": "number" },
+        "resumeFileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "resumeSummaryText": { "type": "string", "minLength": 20, "maxLength": 15000 },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "phone", "specialty", "qualification", "currentCity", "resumeFileName", "resumeSummaryText", "sourcePortal", "portal", "clientTag", "createdAt", "updatedAt"]
+    },
+    "PortalUser": {
+      "title": "PortalUser",
+      "description": "Tagged user identity record in shared users collection",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["candidate", "employer"] },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s\\-]{10,20}$" },
+        "city": { "type": "string", "maxLength": 80 },
+        "sourcePortal": { "type": "string", "maxLength": 80 },
+        "portal": { "type": "string", "maxLength": 40 },
+        "clientTag": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "displayName", "email", "phone", "sourcePortal", "portal", "clientTag", "createdAt", "updatedAt"]
+    },
+    "PortalSettings": {
+      "title": "PortalSettings",
+      "description": "Admin-managed portal settings such as hidden/removed catalog job IDs",
+      "type": "object",
+      "properties": {
+        "hiddenJobIds": { "type": "array", "description": "Up to 200 catalog or external job IDs hidden by admin" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hiddenJobIds", "updatedByUid", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/CandidateProfile" },
+      "description": "Private candidate doctor profile, NMC verification state, and mandatory resume summary"
+    },
+    "/employers/{employerId}": {
+      "schema": { "$ref": "#/entities/EmployerProfile" },
+      "description": "Registered hospital and medical college employer profiles"
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/MedicalJob" },
+      "description": "Pan-India doctor and medical faculty job listings"
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/JobApplication" },
+      "description": "Doctor job applications gated on mandatory resume and active job status"
+    },
+    "/requirementRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/RequirementRequest" },
+      "description": "Hospital staffing mandate submissions to Vardhman Consultancy Services"
+    },
+    "/contactInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Contact Us inquiries for Jaipur headquarters"
+    },
+    "/jobAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/JobAlert" },
+      "description": "User email alert subscriptions matching refined search filters"
+    },
+    "/referralAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/ReferralAccount" },
+      "description": "Private referral wallet and code mapping keyed by user UID"
+    },
+    "/referralCodes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCodePublic" },
+      "description": "Public referral link resolution & Top-10 leaderboard projections without UID/email/phone PII"
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/ReferralRecord" },
+      "description": "Tracked referrals linked to JN2026/JH2026 referrerCode with anti-self-referral guards"
+    },
+    "/rewardRedemptions/{redemptionId}": {
+      "schema": { "$ref": "#/entities/RewardRedemption" },
+      "description": "Points redemption payout requests reviewed by Vardhman Admin"
+    },
+    "/ecosystemConfig/{configId}": {
+      "schema": { "$ref": "#/entities/EcosystemConfig" },
+      "description": "Shared Firebase interconnection target and collection mapping for Resume Godam, CRM, and JobsNia.com"
+    },
+    "/ecosystemSyncLogs/{logId}": {
+      "schema": { "$ref": "#/entities/EcosystemSyncLog" },
+      "description": "Real-time bidirectional sync activity feed across JobsNath.com, Resume Godam, CRM, and JobsNia.com"
+    },
+    "/company_requirements/{requirementId}": {
+      "schema": { "$ref": "#/entities/CompanyRequirement" },
+      "description": "Tagged hospital requirements collection shared with VCS Command Center"
+    },
+    "/client_queries/{queryId}": {
+      "schema": { "$ref": "#/entities/ClientQuery" },
+      "description": "Tagged hospital & client inquiry collection shared with VCS Command Center"
+    },
+    "/resume_godam/{resumeId}": {
+      "schema": { "$ref": "#/entities/ResumeGodamEntry" },
+      "description": "Tagged doctor resume bank entries synced to shared resume_godam collection"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PortalUser" },
+      "description": "Tagged user registry shared with VCS Command Center"
+    },
+    "/portalSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PortalSettings" },
+      "description": "Admin-managed portal settings including hidden catalog job IDs"
+    }
+  }
+}
