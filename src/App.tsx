@@ -483,18 +483,7 @@ function PortalShell() {
           activeUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
           activeUser.emailVerified
         ) {
-          const [
-            allCandsSnap,
-            allEmpsSnap,
-            allReqsSnap,
-            allInqSnap,
-            allAppsSnap,
-            allJobsSnap,
-            allRefsSnap,
-            allRedsSnap,
-            allCodesSnap,
-            syncLogsSnap,
-          ] = await Promise.all([
+          const adminResults = await Promise.allSettled([
             getDocs(query(collection(db, 'candidates'), limit(80))),
             getDocs(query(collection(db, 'employers'), limit(80))),
             getDocs(query(collection(db, 'requirementRequests'), limit(80))),
@@ -506,58 +495,101 @@ function PortalShell() {
             getDocs(query(collection(db, 'referralCodes'), limit(60))),
             getDocs(query(collection(db, 'ecosystemSyncLogs'), limit(50))),
           ]);
-          setAllCandidatesAdmin(
-            allCandsSnap.docs.map((d) => d.data() as CandidateProfile)
-          );
-          setAllEmployersAdmin(
-            allEmpsSnap.docs.map((d) => d.data() as EmployerProfile)
-          );
-          setAllRequirementsAdmin(
-            allReqsSnap.docs.map((d) => ({
-              ...(d.data() as Omit<RequirementRequest, 'id'>),
-              id: d.id,
-            }))
-          );
-          setAllInquiriesAdmin(
-            allInqSnap.docs.map((d) => ({
-              ...(d.data() as Omit<ContactInquiry, 'id'>),
-              id: d.id,
-            }))
-          );
-          setAllApplicationsAdmin(
-            allAppsSnap.docs.map((d) => ({
-              ...(d.data() as Omit<JobApplication, 'id'>),
-              id: d.id,
-            }))
-          );
-          setAllJobsAdmin(
-            allJobsSnap.docs.map((d) => ({
-              ...(d.data() as Omit<MedicalJob, 'id'>),
-              id: d.id,
-              isCatalogMandate: false,
-            }))
-          );
-          setAllReferralsAdmin(
-            allRefsSnap.docs.map((d) => ({
-              ...(d.data() as Omit<ReferralRecord, 'id'>),
-              id: d.id,
-            }))
-          );
-          setAllRedemptionsAdmin(
-            allRedsSnap.docs.map((d) => ({
-              ...(d.data() as Omit<RewardRedemption, 'id'>),
-              id: d.id,
-            }))
-          );
-          setAllReferralCodesAdmin(
-            allCodesSnap.docs.map((d) => d.data() as ReferralCodePublic)
-          );
-          setSyncLogsAdmin(
-            syncLogsSnap.docs.map((d) => ({
-              ...(d.data() as Omit<EcosystemSyncLog, 'id'>),
-              id: d.id,
-            }))
-          );
+
+          const [
+            allCandsRes,
+            allEmpsRes,
+            allReqsRes,
+            allInqRes,
+            allAppsRes,
+            allJobsRes,
+            allRefsRes,
+            allRedsRes,
+            allCodesRes,
+            syncLogsRes,
+          ] = adminResults;
+
+          if (allCandsRes.status === 'fulfilled') {
+            setAllCandidatesAdmin(
+              allCandsRes.value.docs.map((d) => d.data() as CandidateProfile)
+            );
+          }
+          if (allEmpsRes.status === 'fulfilled') {
+            setAllEmployersAdmin(
+              allEmpsRes.value.docs.map((d) => d.data() as EmployerProfile)
+            );
+          }
+          if (allReqsRes.status === 'fulfilled') {
+            setAllRequirementsAdmin(
+              allReqsRes.value.docs.map((d) => ({
+                ...(d.data() as Omit<RequirementRequest, 'id'>),
+                id: d.id,
+              }))
+            );
+          }
+          if (allInqRes.status === 'fulfilled') {
+            setAllInquiriesAdmin(
+              allInqRes.value.docs.map((d) => ({
+                ...(d.data() as Omit<ContactInquiry, 'id'>),
+                id: d.id,
+              }))
+            );
+          }
+          if (allAppsRes.status === 'fulfilled') {
+            setAllApplicationsAdmin(
+              allAppsRes.value.docs.map((d) => ({
+                ...(d.data() as Omit<JobApplication, 'id'>),
+                id: d.id,
+              }))
+            );
+          }
+          if (allJobsRes.status === 'fulfilled') {
+            setAllJobsAdmin(
+              allJobsRes.value.docs.map((d) => ({
+                ...(d.data() as Omit<MedicalJob, 'id'>),
+                id: d.id,
+                isCatalogMandate: false,
+              }))
+            );
+          }
+          if (allRefsRes.status === 'fulfilled') {
+            setAllReferralsAdmin(
+              allRefsRes.value.docs.map((d) => ({
+                ...(d.data() as Omit<ReferralRecord, 'id'>),
+                id: d.id,
+              }))
+            );
+          }
+          if (allRedsRes.status === 'fulfilled') {
+            setAllRedemptionsAdmin(
+              allRedsRes.value.docs.map((d) => ({
+                ...(d.data() as Omit<RewardRedemption, 'id'>),
+                id: d.id,
+              }))
+            );
+          }
+          if (allCodesRes.status === 'fulfilled') {
+            setAllReferralCodesAdmin(
+              allCodesRes.value.docs.map((d) => d.data() as ReferralCodePublic)
+            );
+          }
+          if (syncLogsRes.status === 'fulfilled') {
+            setSyncLogsAdmin(
+              syncLogsRes.value.docs.map((d) => ({
+                ...(d.data() as Omit<EcosystemSyncLog, 'id'>),
+                id: d.id,
+              }))
+            );
+          }
+
+          const firstRejected = adminResults.find((r) => r.status === 'rejected');
+          if (firstRejected && firstRejected.status === 'rejected') {
+            if (isQuotaExceededError(firstRejected.reason)) {
+              setQuotaNotice(
+                'Daily Firebase read quota reached for today. Quota resets automatically at midnight Pacific.'
+              );
+            }
+          }
         }
       } catch (err) {
         if (isQuotaExceededError(err)) {

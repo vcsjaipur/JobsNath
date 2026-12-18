@@ -209,11 +209,25 @@ interface JobFormState {
   description: string;
 }
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
+  if (!props.user || !props.isAdmin) {
+    return (
+      <AdminAuthGate
+        user={props.user}
+        justSignedOut={props.justSignedOut}
+        externalAuthError={props.externalAuthError}
+        onGoogleSignIn={props.onSignIn}
+        onSignOut={props.onSignOut}
+        onNavigate={props.onNavigate}
+      />
+    );
+  }
+  return <AuthenticatedAdminConsole {...props} user={props.user} />;
+};
+
+const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> = ({
   user,
   isAdmin,
-  justSignedOut = false,
-  externalAuthError = null,
   allCandidates,
   allEmployers,
   allRequirements,
@@ -232,7 +246,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   ecosystemQueries = [],
   syncLogs = [],
   onEcosystemConfigSaved,
-  onSignIn,
   onSignOut,
   onNavigate,
   onRefreshData,
@@ -426,19 +439,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     description: '',
   });
 
-  // External Hidden Admin Authentication Gate (100% private)
-  if (!user || !isAdmin) {
-    return (
-      <AdminAuthGate
-        user={user}
-        justSignedOut={justSignedOut}
-        externalAuthError={externalAuthError}
-        onGoogleSignIn={onSignIn}
-        onSignOut={onSignOut}
-        onNavigate={onNavigate}
-      />
-    );
-  }
+  // Authenticated Admin Console renders unconditionally with all hooks above and below
 
   // Unified Job Catalog for Admin Management (Firestore jobs + Catalog + External feeds)
   const hiddenSet = useMemo(() => new Set(hiddenJobIds), [hiddenJobIds]);
