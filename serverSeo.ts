@@ -462,9 +462,12 @@ export async function injectGoogleForJobsSeoIntoHtml(
     `<meta name="twitter:image" content="${escapeHtmlAttr(absoluteOgImage)}" />`
   );
 
-  const googleVerificationToken = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+  const rawVerification = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+  const contentMatch = rawVerification.match(/content\s*=\s*["']([^"']+)["']/i);
+  const googleVerificationToken = contentMatch ? contentMatch[1].trim() : rawVerification;
+  const hasExistingVerification = /<meta\s+name=["']google-site-verification["']/i.test(out);
   const extraHeadTags = [
-    googleVerificationToken
+    googleVerificationToken && !hasExistingVerification
       ? `<meta name="google-site-verification" content="${escapeHtmlAttr(googleVerificationToken)}" />`
       : '',
     `<link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
