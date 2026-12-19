@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   browserLocalPersistence,
   browserSessionPersistence,
+  inMemoryPersistence,
   RecaptchaVerifier,
   sendPasswordResetEmail,
   setPersistence,
@@ -78,10 +79,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setBusy(true);
     try {
-      await setPersistence(
-        auth,
-        rememberMe ? browserLocalPersistence : browserSessionPersistence
-      );
+      try {
+        await setPersistence(
+          auth,
+          rememberMe ? browserLocalPersistence : browserSessionPersistence
+        );
+      } catch {
+        await setPersistence(auth, inMemoryPersistence).catch(() => undefined);
+      }
 
       if (validateEmail(phoneOrEmail)) {
         await signInWithEmailAndPassword(auth, phoneOrEmail.trim(), password);

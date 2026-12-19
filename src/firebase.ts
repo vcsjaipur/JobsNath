@@ -1,5 +1,14 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  browserSessionPersistence,
+  getAuth,
+  GoogleAuthProvider,
+  initializeAuth,
+  inMemoryPersistence,
+  type Auth,
+} from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
@@ -13,7 +22,25 @@ export const vcsCommandCenterDb = getFirestore(
   app,
   'ai-studio-remixremixvardhm-67eea69c-5947-4aa9-960a-36c84f86e3c5'
 );
-export const auth = getAuth(app);
+
+// Use localStorage -> sessionStorage -> inMemory persistence instead of IndexedDB
+// to avoid the @firebase/auth 1.13.12 2.5s IndexedDB DB_TIMEOUT (auth/internal-error).
+function initClientAuth(): Auth {
+  try {
+    return initializeAuth(app, {
+      persistence: [
+        browserLocalPersistence,
+        browserSessionPersistence,
+        inMemoryPersistence,
+      ],
+      popupRedirectResolver: browserPopupRedirectResolver,
+    });
+  } catch {
+    return getAuth(app);
+  }
+}
+
+export const auth = initClientAuth();
 export const googleProvider = new GoogleAuthProvider();
 
 export const ADMIN_EMAIL = 'cvforvcs@gmail.com';

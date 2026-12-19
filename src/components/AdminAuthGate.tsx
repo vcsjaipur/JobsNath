@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   browserLocalPersistence,
   browserSessionPersistence,
+  inMemoryPersistence,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -31,6 +32,7 @@ interface AdminAuthGateProps {
   user: User | null;
   justSignedOut?: boolean;
   externalAuthError?: string | null;
+  onClearExternalAuthError?: () => void;
   onGoogleSignIn: () => Promise<void>;
   onSignOut: () => Promise<void>;
   onNavigate: (page: PageRoute) => void;
@@ -49,6 +51,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
   user,
   justSignedOut = false,
   externalAuthError = null,
+  onClearExternalAuthError,
   onGoogleSignIn,
   onSignOut,
   onNavigate,
@@ -75,10 +78,10 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
   const mapAuthError = (err: unknown): string => {
     const code = (err as { code?: string })?.code || '';
     if (code === 'auth/operation-not-allowed') {
-      return 'Email/Password sign-in is not yet enabled in Firebase Console (Authentication → Sign-in method → Email/Password). You can use "Admin Sign In with Google" below in the meantime.';
+      return `Email/Password sign-in is disabled in Firebase Console for Project "${primaryFirebaseConfig.projectId}" (Authentication → Sign-in method → Email/Password). Enable it in that exact project, or use Google Admin Sign-In once jobsnath.com is added to Authorized domains.`;
     }
     if (code === 'auth/unauthorized-domain') {
-      return 'This domain must be added in Firebase Console → Authentication → Settings → Authorized domains (add jobsnath.com and www.jobsnath.com).';
+      return `Domain "${typeof window !== 'undefined' ? window.location.hostname : 'jobsnath.com'}" is not authorized in Firebase Project "${primaryFirebaseConfig.projectId}". Open Firebase Console for "${primaryFirebaseConfig.projectId}" → Authentication → Settings → Authorized domains and add both "jobsnath.com" and "www.jobsnath.com".`;
     }
     if (
       code === 'auth/invalid-credential' ||
@@ -90,13 +93,18 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
     if (code === 'auth/too-many-requests') {
       return 'Too many attempts detected. Please wait a few minutes or reset your password.';
     }
-    return err instanceof Error ? err.message : 'Unable to authenticate. Please try again.';
+    const rawMsg = err instanceof Error ? err.message : '';
+    if (code === 'auth/internal-error' && rawMsg.includes('DB_TIMEOUT')) {
+      return 'Your browser storage timed out while saving the login session. Please hard-refresh the page (Ctrl+Shift+R) and sign in again.';
+    }
+    return rawMsg || 'Unable to authenticate. Please try again.';
   };
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
+    onClearExternalAuthError?.();
 
     const trimmedEmail = email.trim();
     if (!validateEmail(trimmedEmail) || !password) {
@@ -106,10 +114,14 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
 
     setBusy(true);
     try {
-      await setPersistence(
-        auth,
-        rememberDevice ? browserLocalPersistence : browserSessionPersistence
-      );
+      try {
+        await setPersistence(
+          auth,
+          rememberDevice ? browserLocalPersistence : browserSessionPersistence
+        );
+      } catch {
+        await setPersistence(auth, inMemoryPersistence).catch(() => undefined);
+      }
       const cred = await signInWithEmailAndPassword(auth, trimmedEmail, password);
       const loggedEmail = (cred.user.email || '').trim().toLowerCase();
       if (loggedEmail !== ADMIN_EMAIL.toLowerCase()) {
@@ -131,6 +143,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
+    onClearExternalAuthError?.();
 
     const target = resetEmail.trim();
     if (!validateEmail(target)) {
@@ -238,23 +251,31 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
               <span>{errorMsg || externalAuthError}</span>
             </div>
             {(errorMsg || externalAuthError || '').toLowerCase().includes('firebase console') && (
-              <div className="pt-1 pl-6 flex flex-wrap gap-2 text-[11px]">
-                <a
-                  href={`https://console.firebase.google.com/project/${primaryFirebaseConfig.projectId}/authentication/providers`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[#0B4F8C] underline"
-                >
-                  Open Sign-in Providers →
-                </a>
-                <a
-                  href={`https://console.firebase.google.com/project/${primaryFirebaseConfig.projectId}/authentication/settings`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[#0F766E] underline"
-                >
-                  Open Authorized Domains →
-                </a>
+              <div className="pt-1.5 pl-6 space-y-1.5 text-[11px]">
+                <p className="font-semibold text-red-950">
+                  Required Firebase Project ID:{' '}
+                  <code className="px-1.5 py-0.5 rounded bg-red-100 text-red-900 font-mono">
+                    {primaryFirebaseConfig.projectId}
+                  </code>
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <a
+                    href={`https://console.firebase.google.com/project/${primaryFirebaseConfig.projectId}/authentication/providers`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#0B4F8C] underline"
+                  >
+                    Open Sign-in Providers →
+                  </a>
+                  <a
+                    href={`https://console.firebase.google.com/project/${primaryFirebaseConfig.projectId}/authentication/settings`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#0F766E] underline"
+                  >
+                    Open Authorized Domains →
+                  </a>
+                </div>
               </div>
             )}
           </div>
@@ -343,6 +364,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
                       setView('reset');
                       setErrorMsg(null);
                       setInfoMsg(null);
+                      onClearExternalAuthError?.();
                       setResetEmail(email);
                     }}
                     className="text-xs font-semibold text-[#0B4F8C] hover:underline cursor-pointer"
@@ -408,6 +430,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
               onClick={async () => {
                 setErrorMsg(null);
                 setInfoMsg(null);
+                onClearExternalAuthError?.();
                 setBusy(true);
                 try {
                   if (isNonAdminSignedIn) {
@@ -460,6 +483,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
                 setView('login');
                 setErrorMsg(null);
                 setInfoMsg(null);
+                onClearExternalAuthError?.();
               }}
               className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:text-[#0B4F8C] cursor-pointer"
             >

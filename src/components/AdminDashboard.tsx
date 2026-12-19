@@ -91,6 +91,7 @@ interface AdminDashboardProps {
   isAdmin: boolean;
   justSignedOut?: boolean;
   externalAuthError?: string | null;
+  onClearExternalAuthError?: () => void;
   allCandidates: CandidateProfile[];
   allEmployers: EmployerProfile[];
   allRequirements: RequirementRequest[];
@@ -216,6 +217,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
         user={props.user}
         justSignedOut={props.justSignedOut}
         externalAuthError={props.externalAuthError}
+        onClearExternalAuthError={props.onClearExternalAuthError}
         onGoogleSignIn={props.onSignIn}
         onSignOut={props.onSignOut}
         onNavigate={props.onNavigate}

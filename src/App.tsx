@@ -29,6 +29,7 @@ import {
   handleFirestoreError,
   isQuotaExceededError,
   OperationType,
+  primaryFirebaseConfig,
 } from './firebase';
 import {
   loadEcosystemConfig,
@@ -639,6 +640,7 @@ function PortalShell() {
       setUser(nextUser);
       setAuthReady(true);
       if (nextUser) {
+        setAuthError(null);
         setAdminSignedOut(false);
         void loadUserWorkspace(nextUser);
         if (
@@ -754,16 +756,22 @@ function PortalShell() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
+      if (auth.currentUser) {
+        return;
+      }
       const code = (err as { code?: string })?.code || '';
-      let msg = err instanceof Error ? err.message : 'Google sign-in was cancelled.';
+      const rawMsg = err instanceof Error ? err.message : '';
+      let msg = rawMsg || 'Google sign-in was cancelled.';
       if (code === 'auth/unauthorized-domain') {
-        msg = `Domain "${window.location.hostname}" is not authorized in Firebase Auth. Open Firebase Console → Authentication → Settings → Authorized domains and add "${window.location.hostname}".`;
+        msg = `Domain "${window.location.hostname}" is not authorized in Firebase Project "${primaryFirebaseConfig.projectId}". Open Firebase Console for "${primaryFirebaseConfig.projectId}" → Authentication → Settings → Authorized domains and add "${window.location.hostname}" and "www.jobsnath.com".`;
       } else if (code === 'auth/popup-blocked') {
         msg = 'Browser blocked the Google sign-in popup. Please allow popups for this site and click Sign In again.';
       } else if (code === 'auth/operation-not-allowed') {
         msg = 'Google Sign-In is disabled in Firebase Console → Authentication → Sign-in method.';
       } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         msg = 'Google sign-in window was closed before completing login. Please try again.';
+      } else if (code === 'auth/internal-error' && rawMsg.includes('DB_TIMEOUT')) {
+        msg = 'Your browser storage timed out while saving the login session. Please hard-refresh the page (Ctrl+Shift+R) and try signing in again.';
       }
       setAuthError(msg);
     }
@@ -1190,6 +1198,7 @@ function PortalShell() {
                 isAdmin={isAdmin}
                 justSignedOut={adminSignedOut}
                 externalAuthError={authError}
+                onClearExternalAuthError={() => setAuthError(null)}
                 allCandidates={allCandidatesAdmin}
                 allEmployers={allEmployersAdmin}
                 allRequirements={allRequirementsAdmin}
