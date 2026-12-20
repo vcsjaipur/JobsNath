@@ -1,11 +1,5 @@
-# Cloudflare Pages configuration for JobsNath.com (Vardhman Consultancy Services)
-# Build command: npm run build
-# Build output directory: dist
-# Node version: 20
+name = "jobsnath1"
+compatibility_date = "2025-01-01"
 
-name = "jobsnath"
-compatibility_date = "2026-12-01"
-pages_build_output_dir = "dist"
-
-[vars]
-NODE_VERSION = "20"
+[assets]
+directory = "./dist"
