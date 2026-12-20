@@ -24,7 +24,6 @@ import {
   ADMIN_EMAIL,
   auth,
   db,
-  FIRESTORE_UPGRADE_URL,
   googleProvider,
   handleFirestoreError,
   isQuotaExceededError,
@@ -163,7 +162,6 @@ function PortalShell() {
 
   const [firestoreJobs, setFirestoreJobs] = useState<MedicalJob[]>([]);
   const [jobsLoading, setJobsLoading] = useState(true);
-  const [quotaNotice, setQuotaNotice] = useState<string | null>(null);
 
   const [candidateProfile, setCandidateProfile] = useState<CandidateProfile | null>(null);
   const [employerProfile, setEmployerProfile] = useState<EmployerProfile | null>(null);
@@ -377,7 +375,6 @@ function PortalShell() {
             Math.max(toMillis(a.updatedAt), toMillis(a.createdAt))
         );
       setFirestoreJobs(loaded);
-      setQuotaNotice(null);
       try {
         localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), jobs: loaded }));
       } catch {
@@ -385,6 +382,7 @@ function PortalShell() {
       }
     } catch (err) {
       if (isQuotaExceededError(err)) {
+        // Silently fall back to cached jobs — never display quota notices to users
         try {
           const raw = localStorage.getItem(cacheKey);
           if (raw) {
@@ -396,9 +394,6 @@ function PortalShell() {
         } catch {
           // Showcase jobs remain visible via mergedJobs
         }
-        setQuotaNotice(
-          'Daily live database read quota has been reached. Showing cached openings and Pan-India mandates until quota resets at midnight Pacific.'
-        );
       } else {
         handleFirestoreError(err, OperationType.LIST, 'jobs');
       }
@@ -583,21 +578,9 @@ function PortalShell() {
             );
           }
 
-          const firstRejected = adminResults.find((r) => r.status === 'rejected');
-          if (firstRejected && firstRejected.status === 'rejected') {
-            if (isQuotaExceededError(firstRejected.reason)) {
-              setQuotaNotice(
-                'Daily Firebase read quota reached for today. Quota resets automatically at midnight Pacific.'
-              );
-            }
-          }
         }
       } catch (err) {
-        if (isQuotaExceededError(err)) {
-          setQuotaNotice(
-            'Daily Firebase read quota reached for today. Quota resets automatically at midnight Pacific.'
-          );
-        } else {
+        if (!isQuotaExceededError(err)) {
           handleFirestoreError(err, OperationType.GET, `workspace/${uid}`);
         }
       }
@@ -712,15 +695,11 @@ function PortalShell() {
             });
           }
         },
-        (err) => {
+        () => {
+          // Silently fall back to cached VCS Firestore jobs + API feed on any error/quota limit
           void fetchVcsCommandCenterApiJobs().then((apiJobs) => {
             if (apiJobs.length > 0) setVcsApiJobs(apiJobs);
           });
-          if (isQuotaExceededError(err)) {
-            setQuotaNotice(
-              'Daily Firebase read quota limit exceeded on VCS Command Center Firestore. Showing live /api/external/jobs?portal=jobsnath feed and cached openings.'
-            );
-          }
         }
       );
     } catch {
@@ -985,31 +964,6 @@ function PortalShell() {
       {authError && (
         <div className="bg-red-50 border-b border-red-200 px-4 py-2.5 text-center text-xs font-medium text-red-800 no-print">
           {authError}
-        </div>
-      )}
-
-      {quotaNotice && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs font-medium text-amber-950 flex flex-wrap items-center justify-between gap-2 no-print">
-          <span>
-            {quotaNotice}{' '}
-            {isAdmin && (
-              <a
-                href={FIRESTORE_UPGRADE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline font-bold text-[#0B4F8C]"
-              >
-                Open Firebase Quota Settings →
-              </a>
-            )}
-          </span>
-          <button
-            type="button"
-            onClick={() => setQuotaNotice(null)}
-            className="text-xs font-semibold underline cursor-pointer"
-          >
-            Dismiss
-          </button>
         </div>
       )}
 

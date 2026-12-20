@@ -27,7 +27,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         if (parsed.error) {
           if (parsed.error.toLowerCase().includes('quota')) {
             friendly =
-              'Daily Firebase database quota has been reached for today. Quota resets at midnight Pacific, or you can upgrade the database plan in Firebase Console.';
+              'Temporarily refreshing live listings. Please try again in a moment.';
           } else {
             friendly = `Access or sync issue (${parsed.operationType || 'operation'} on ${parsed.path || 'record'}): ${parsed.error}`;
           }
