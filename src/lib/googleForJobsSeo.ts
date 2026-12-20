@@ -44,6 +44,215 @@ function escapeHtmlText(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
+export const ALL_DOCTOR_BRANCHES = [
+  'MBBS',
+  'Medical Officer',
+  'RMO',
+  'DMO',
+  'Duty Doctor',
+  'Casualty Medical Officer',
+  'ICU Doctor',
+  'Emergency Doctor',
+  'General Medicine',
+  'General Physician',
+  'General Surgeon',
+  'Laparoscopic Surgeon',
+  'Anaesthetist',
+  'Anesthesiologist',
+  'Radiologist',
+  'Pathologist',
+  'Cardiologist',
+  'Cardiac Surgeon',
+  'Cardio Thoracic Surgeon',
+  'Neurologist',
+  'Neurosurgeon',
+  'Nephrologist',
+  'Urologist',
+  'Gastroenterologist',
+  'Gastro Surgeon',
+  'Endocrinologist',
+  'Diabetologist',
+  'Oncologist',
+  'Surgical Oncologist',
+  'Medical Oncologist',
+  'Orthopaedic Surgeon',
+  'Joint Replacement Surgeon',
+  'Spine Surgeon',
+  'Paediatrician',
+  'Neonatologist',
+  'Gynaecologist',
+  'Obstetrician',
+  'DGO',
+  'Dermatologist',
+  'Ophthalmologist',
+  'ENT Surgeon',
+  'Psychiatrist',
+  'Pulmonologist',
+  'Chest Physician',
+  'Rheumatologist',
+  'Hematologist',
+  'Plastic Surgeon',
+  'Vascular Surgeon',
+  'Paediatric Surgeon',
+  'Dental Surgeon',
+  'MDS',
+  'BDS',
+  'Ayurvedic Doctor',
+  'BAMS',
+  'Homeopathic Doctor',
+  'BHMS',
+  'Physiotherapist',
+  'Staff Nurse',
+  'Nursing Sister',
+  'OT Technician',
+  'Lab Technician',
+  'X-Ray Technician',
+  'Dialysis Technician',
+  'Hospital Administrator',
+  'Hospital Manager',
+] as const;
+
+const CITY_TO_STATE_MAP: Record<string, string> = {
+  jaipur: 'Rajasthan',
+  ajmer: 'Rajasthan',
+  kota: 'Rajasthan',
+  udaipur: 'Rajasthan',
+  jodhpur: 'Rajasthan',
+  bhilwara: 'Rajasthan',
+  alwar: 'Rajasthan',
+  bikaner: 'Rajasthan',
+  sikar: 'Rajasthan',
+  pali: 'Rajasthan',
+  delhi: 'Delhi',
+  'new delhi': 'Delhi',
+  noida: 'Uttar Pradesh',
+  ghaziabad: 'Uttar Pradesh',
+  lucknow: 'Uttar Pradesh',
+  kanpur: 'Uttar Pradesh',
+  varanasi: 'Uttar Pradesh',
+  agra: 'Uttar Pradesh',
+  meerut: 'Uttar Pradesh',
+  prayagraj: 'Uttar Pradesh',
+  gurgaon: 'Haryana',
+  gurugram: 'Haryana',
+  faridabad: 'Haryana',
+  rohtak: 'Haryana',
+  hisar: 'Haryana',
+  panipat: 'Haryana',
+  mumbai: 'Maharashtra',
+  pune: 'Maharashtra',
+  nagpur: 'Maharashtra',
+  nashik: 'Maharashtra',
+  thane: 'Maharashtra',
+  aurangabad: 'Maharashtra',
+  'navi mumbai': 'Maharashtra',
+  bangalore: 'Karnataka',
+  bengaluru: 'Karnataka',
+  mysuru: 'Karnataka',
+  mangaluru: 'Karnataka',
+  hubballi: 'Karnataka',
+  hyderabad: 'Telangana',
+  warangal: 'Telangana',
+  visakhapatnam: 'Andhra Pradesh',
+  vijayawada: 'Andhra Pradesh',
+  chennai: 'Tamil Nadu',
+  coimbatore: 'Tamil Nadu',
+  madurai: 'Tamil Nadu',
+  kochi: 'Kerala',
+  thiruvananthapuram: 'Kerala',
+  kozhikode: 'Kerala',
+  ahmedabad: 'Gujarat',
+  surat: 'Gujarat',
+  vadodara: 'Gujarat',
+  rajkot: 'Gujarat',
+  gandhinagar: 'Gujarat',
+  indore: 'Madhya Pradesh',
+  bhopal: 'Madhya Pradesh',
+  jabalpur: 'Madhya Pradesh',
+  gwalior: 'Madhya Pradesh',
+  chandigarh: 'Chandigarh',
+  mohali: 'Punjab',
+  ludhiana: 'Punjab',
+  amritsar: 'Punjab',
+  jalandhar: 'Punjab',
+  dehradun: 'Uttarakhand',
+  haridwar: 'Uttarakhand',
+  shimla: 'Himachal Pradesh',
+  srinagar: 'Jammu and Kashmir',
+  jammu: 'Jammu and Kashmir',
+  patna: 'Bihar',
+  gaya: 'Bihar',
+  ranchi: 'Jharkhand',
+  jamshedpur: 'Jharkhand',
+  raipur: 'Chhattisgarh',
+  bilaspur: 'Chhattisgarh',
+  bhubaneswar: 'Odisha',
+  cuttack: 'Odisha',
+  kolkata: 'West Bengal',
+  siliguri: 'West Bengal',
+  guwahati: 'Assam',
+  panaji: 'Goa',
+};
+
+export function resolveIndianState(city?: string, rawState?: string): string {
+  const cleanedState = String(rawState || '').trim();
+  if (cleanedState && cleanedState.toLowerCase() !== 'india' && cleanedState.toLowerCase() !== 'pan india') {
+    return cleanedState;
+  }
+  const cityKey = String(city || '').trim().toLowerCase();
+  if (CITY_TO_STATE_MAP[cityKey]) return CITY_TO_STATE_MAP[cityKey];
+  for (const [k, st] of Object.entries(CITY_TO_STATE_MAP)) {
+    if (cityKey.includes(k)) return st;
+  }
+  return 'Rajasthan';
+}
+
+function inferBranchAndCredential(job: SeoJobInput): {
+  occupationalCategory: string;
+  credentialCategory: 'postgraduate degree' | 'bachelor degree' | 'professional certificate';
+  defaultQualification: string;
+} {
+  const hay = `${job.position || ''} ${job.title || ''} ${job.specialty || ''} ${job.department || ''} ${job.qualification || ''}`.toLowerCase();
+
+  // Super-specialty & PG Doctor branches (DM/MCh/DrNB/MD/MS/DNB/DGO/MDS)
+  if (/(\bdm\b|\bmch\b|drnb|cardio|neuro|nephro|urol|gastro|endocrin|diabetolog|oncolog|surgical onco|medical onco|rheumatolog|hematolog|plastic|vascular|paediatric surg|pediatric surg|neonatolog|joint replacement|spine surg)/i.test(hay)) {
+    return {
+      occupationalCategory: job.specialty || 'Super-Specialist Doctor',
+      credentialCategory: 'postgraduate degree',
+      defaultQualification: 'MD / MS / DM / MCh / DNB',
+    };
+  }
+  if (/(\bmd\b|\bms\b|\bdnb\b|\bdgo\b|\bmds\b|general medicine|general physician|general surg|laparoscop|anaesth|anesth|radiolog|patholog|orthopaed|orthoped|paediatri|pediatri|gynaecolog|gynecolog|obstetric|dermatolog|ophthalmolog|ent\b|psychiatr|pulmonolog|chest physician|hospital admin|hospital manager|\bmha\b)/i.test(hay)) {
+    return {
+      occupationalCategory: job.specialty || 'Specialist Doctor',
+      credentialCategory: 'postgraduate degree',
+      defaultQualification: 'MD / MS / DNB / DGO',
+    };
+  }
+  // Technician / Diploma / Nursing Sister support roles
+  if (/(ot technician|lab technician|x-ray technician|xray technician|dialysis technician|dmlt|bmlt|gnm)/i.test(hay)) {
+    return {
+      occupationalCategory: job.specialty || 'Hospital Technician & Paramedical',
+      credentialCategory: 'professional certificate',
+      defaultQualification: 'Diploma / B.Sc Paramedical (NABL/NABH Experienced)',
+    };
+  }
+  // Graduate Doctor / Dental / AYUSH / Physio / Staff Nurse
+  if (/(physiotherap|\bbpt\b|\bmpt\b|staff nurse|nursing sister|b\.sc nursing|m\.sc nursing|\bbds\b|dental|\bbams\b|ayurved|\bbhms\b|homeopath|\bmbbs\b|medical officer|\brmo\b|\bdmo\b|duty doctor|casualty|icu doctor|emergency doctor)/i.test(hay)) {
+    return {
+      occupationalCategory: job.specialty || 'Doctor & Hospital Staff',
+      credentialCategory: 'bachelor degree',
+      defaultQualification: 'MBBS / BDS / BAMS / BHMS / B.Sc Nursing / BPT',
+    };
+  }
+
+  return {
+    occupationalCategory: job.specialty || 'Medical & Healthcare',
+    credentialCategory: 'postgraduate degree',
+    defaultQualification: 'MBBS / MD / MS / DM / MCh / DNB / DGO',
+  };
+}
+
 function toIsoDate(raw?: string): string {
   const cleaned = String(raw || '').trim();
   const ymd = cleaned.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -56,20 +265,16 @@ function toIsoDate(raw?: string): string {
       return parsed.toISOString().slice(0, 10);
     }
   }
-  // Recent rolling date fallback so postings stay valid for Google for Jobs
-  const d = new Date(Date.now() - 2 * 86400000);
-  return d.toISOString().slice(0, 10);
+  return new Date().toISOString().slice(0, 10);
 }
 
+// Strict datePosted + 30 days (Google for Jobs eligible)
 function computeValidThroughIso(datePostedIso: string): string {
   const posted = new Date(`${datePostedIso}T00:00:00Z`);
-  const minFuture = new Date(Date.now() + 45 * 86400000);
   if (Number.isNaN(posted.getTime())) {
-    return minFuture.toISOString().slice(0, 10);
+    return new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
   }
-  const plusSixty = new Date(posted.getTime() + 60 * 86400000);
-  const target = plusSixty.getTime() > minFuture.getTime() ? plusSixty : minFuture;
-  return target.toISOString().slice(0, 10);
+  return new Date(posted.getTime() + 30 * 86400000).toISOString().slice(0, 10);
 }
 
 export function mapGoogleEmploymentType(raw?: string): string {
@@ -131,18 +336,19 @@ export function buildJobPostingHtmlDescription(job: SeoJobInput): string {
   }
 
   const hospital = String(job.hospitalName || job.companyName || 'Partner Multi-Specialty Hospital').trim();
-  const city = String(job.city || job.location || 'India').trim();
+  const city = String(job.city || job.location || 'Jaipur').trim();
+  const state = resolveIndianState(city, job.state);
   const qual = String(job.qualification || '').trim();
   const spec = String(job.specialty || job.department || '').trim();
 
   if (parts.length === 0) {
     parts.push(
-      `<p>${escapeHtmlText(job.position || job.title)} opening at ${escapeHtmlText(hospital)} in ${escapeHtmlText(city)}.</p>`
+      `<p>${escapeHtmlText(job.position || job.title)} opening at ${escapeHtmlText(hospital)} in ${escapeHtmlText(city)}, ${escapeHtmlText(state)}, India.</p>`
     );
   }
 
   parts.push(
-    `<p><strong>Department:</strong> ${escapeHtmlText(spec || 'Healthcare & Medical')} | <strong>Qualification:</strong> ${escapeHtmlText(qual || 'MBBS / MD / MS / DNB')} | <strong>Recruiter:</strong> JobsNath.com (Vardhman Consultancy Services, Since 2012)</p>`
+    `<p><strong>Hiring Partner Hospital:</strong> ${escapeHtmlText(hospital)} | <strong>Job Location:</strong> ${escapeHtmlText(city)}, ${escapeHtmlText(state)}, India | <strong>Branch / Department:</strong> ${escapeHtmlText(spec || 'Healthcare & Medical')} | <strong>Qualification:</strong> ${escapeHtmlText(qual || 'MBBS / MD / MS / DM / MCh / DNB / DGO')} | <strong>Recruiter:</strong> Vardhman Consultancy Services, Jaipur, Rajasthan (Since 2012) — JobsNath.com</p>`
   );
 
   return parts.join('');
@@ -151,11 +357,12 @@ export function buildJobPostingHtmlDescription(job: SeoJobInput): string {
 export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Record<string, unknown> {
   const cleanOrigin = originUrl.replace(/\/+$/, '');
   const title = String(job.position || job.title || job.jobTitle || 'Specialist Doctor').trim();
-  const hospital = String(job.hospitalName || job.companyName || 'Leading Multi-Specialty Hospital').trim();
   const city = String(job.city || job.location || 'Jaipur').trim();
-  const state = String(job.state || 'India').trim();
-  const specialty = String(job.specialty || job.department || 'Medical & Healthcare').trim();
-  const qualification = String(job.structuredJd?.candidateProfile || job.qualification || 'MBBS / MD / MS / DNB').trim();
+  const state = resolveIndianState(city, job.state);
+  const branchInfo = inferBranchAndCredential(job);
+  const qualification = String(
+    job.qualification || job.structuredJd?.candidateProfile || branchInfo.defaultQualification
+  ).trim();
   const datePosted = toIsoDate(job.publishedDate);
   const validThrough = computeValidThroughIso(datePosted);
   const jobUrl = `${cleanOrigin}/?jobId=${encodeURIComponent(job.id)}`;
@@ -171,7 +378,7 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
     description: buildJobPostingHtmlDescription(job),
     identifier: {
       '@type': 'PropertyValue',
-      name: 'JobsNath.com',
+      name: 'Vardhman Consultancy Services – JobsNath.com',
       value: job.mandateCode || job.id,
     },
     datePosted,
@@ -179,8 +386,16 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
     employmentType: mapGoogleEmploymentType(job.structuredJd?.employmentType || job.employmentType),
     hiringOrganization: {
       '@type': 'Organization',
-      name: hospital,
-      sameAs: cleanOrigin,
+      name: 'Vardhman Consultancy Services',
+      sameAs: 'https://www.jobsnath.com',
+      logo: `${cleanOrigin}/og-jobsnath.jpg`,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Vaishali Nagar',
+        addressLocality: 'Jaipur',
+        addressRegion: 'Rajasthan',
+        addressCountry: 'IN',
+      },
     },
     jobLocation: {
       '@type': 'Place',
@@ -196,8 +411,12 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
       name: 'India',
     },
     industry: 'Healthcare & Medical Services',
-    occupationalCategory: specialty,
+    occupationalCategory: branchInfo.occupationalCategory,
     qualifications: qualification,
+    educationRequirements: {
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: branchInfo.credentialCategory,
+    },
     directApply: true,
     url: jobUrl,
   };
@@ -219,7 +438,7 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
   if (minExp > 0) {
     schema.experienceRequirements = {
       '@type': 'OccupationalExperienceRequirements',
-      monthsOfExperience: minExp * 12,
+      monthsOfExperience: Math.round(minExp * 12),
     };
   }
 
@@ -508,6 +727,7 @@ export function applyDynamicGoogleForJobsSeo(params: {
   let structuredPayload: unknown = null;
 
   if (activeJob) {
+    // Strictly emit single JobPosting JSON-LD in <head> of Job Detail Page only
     structuredPayload = [
       buildJobPostingJsonLd(activeJob, origin),
       {
@@ -525,7 +745,9 @@ export function applyDynamicGoogleForJobsSeo(params: {
         ],
       },
     ];
-  } else if (params.page === 'home' || params.page === 'jobs') {
+  } else if (params.page === 'home' && params.faqs && params.faqs.length > 0) {
+    structuredPayload = buildFaqPageJsonLd(params.faqs);
+  } else if (params.page === 'jobs') {
     const cityNorm = String(params.city || '').trim().toLowerCase();
     const specNorm = String(params.specialty || '').trim().toLowerCase();
     const matchingJobs = activeJobs.filter((job) => {
@@ -546,15 +768,28 @@ export function applyDynamicGoogleForJobsSeo(params: {
       return true;
     });
 
-    const schemas: Record<string, unknown>[] = (matchingJobs.length > 0 ? matchingJobs : activeJobs)
-      .slice(0, 25)
-      .map((job) => buildJobPostingJsonLd(job, origin));
-
-    if (params.page === 'home' && params.faqs && params.faqs.length > 0) {
-      schemas.push(buildFaqPageJsonLd(params.faqs));
+    const listJobs = (matchingJobs.length > 0 ? matchingJobs : activeJobs).slice(0, 25);
+    const schemas: Record<string, unknown>[] = [];
+    if (listJobs.length > 0) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: meta.title.replace(' | JobsNath.com', ''),
+        url: meta.canonicalUrl,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: listJobs.length,
+          itemListElement: listJobs.map((job, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: job.position || job.title,
+            url: `${origin}/?jobId=${encodeURIComponent(job.id)}`,
+          })),
+        },
+      });
     }
 
-    if (params.page === 'jobs' && filterMeta) {
+    if (filterMeta) {
       schemas.push({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',

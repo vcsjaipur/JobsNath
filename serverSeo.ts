@@ -404,6 +404,7 @@ export async function injectGoogleForJobsSeoIntoHtml(
 
   let structuredData: unknown = null;
   if (matchedJob) {
+    // Strictly emit single JobPosting JSON-LD in <head> of Job Detail Page only
     structuredData = [
       buildJobPostingJsonLd(matchedJob, origin),
       {
@@ -421,7 +422,9 @@ export async function injectGoogleForJobsSeoIntoHtml(
         ],
       },
     ];
-  } else if ((activeRoute === 'home' || activeRoute === 'jobs') && jobs.length > 0) {
+  } else if (activeRoute === 'home') {
+    structuredData = buildFaqPageJsonLd(PORTAL_FAQS);
+  } else if (activeRoute === 'jobs' && jobs.length > 0) {
     const cityNorm = cityParam.toLowerCase();
     const specNorm = specParam.toLowerCase();
     const matching = jobs.filter((job) => {
@@ -435,12 +438,25 @@ export async function injectGoogleForJobsSeoIntoHtml(
       }
       return true;
     });
-    const schemas: Record<string, unknown>[] = (matching.length > 0 ? matching : jobs)
-      .slice(0, 25)
-      .map((j) => buildJobPostingJsonLd(j, origin));
-
-    if (activeRoute === 'home') {
-      schemas.push(buildFaqPageJsonLd(PORTAL_FAQS));
+    const listJobs = (matching.length > 0 ? matching : jobs).slice(0, 25);
+    const schemas: Record<string, unknown>[] = [];
+    if (listJobs.length > 0) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: meta.title.replace(' | JobsNath.com', ''),
+        url: meta.canonicalUrl,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: listJobs.length,
+          itemListElement: listJobs.map((j, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: j.position || j.title,
+            url: `${origin}/?jobId=${encodeURIComponent(j.id)}`,
+          })),
+        },
+      });
     }
     if (filterMeta) {
       schemas.push({
@@ -458,7 +474,7 @@ export async function injectGoogleForJobsSeoIntoHtml(
         ],
       });
     }
-    structuredData = schemas;
+    structuredData = schemas.length > 0 ? schemas : null;
   }
 
   let out = htmlTemplate;
