@@ -107,9 +107,21 @@ function getInitialRouteState(): {
   if (isAdminUrlRequested()) {
     return { initialPage: 'vcs-admin', initialRefCode: getInboundRefCode() };
   }
+  const pathMatch = window.location.pathname.match(/^\/jobs\/([^/]+)\/?$/i);
+  const staticJobMeta =
+    typeof document !== 'undefined'
+      ? document.querySelector<HTMLMetaElement>('meta[name="jobsnath-static-job"]')?.content?.trim()
+      : '';
+  const isJobsDirPath = /^\/jobs\/?$/i.test(window.location.pathname);
   const params = new URLSearchParams(window.location.search);
-  const jobIdParam = (params.get('jobId') || '').trim();
+  const jobIdParam = (staticJobMeta || (pathMatch ? decodeURIComponent(pathMatch[1]) : '') || params.get('jobId') || '').trim();
   const pageParam = (params.get('page') || '').trim().toLowerCase() as PageRoute;
+  if (isJobsDirPath && !jobIdParam) {
+    return {
+      initialPage: 'jobs',
+      initialRefCode: getInboundRefCode(),
+    };
+  }
   const cityParam = (params.get('city') || '').trim();
   const specialtyParam = (params.get('specialty') || '').trim();
   const qParam = (params.get('q') || '').trim();
@@ -262,6 +274,13 @@ function PortalShell() {
         if (window.location.hash !== '#Admin-Dashboard') {
           window.history.replaceState({}, '', '/#Admin-Dashboard');
         }
+        return;
+      }
+      const jobPathMatch = window.location.pathname.match(/^\/jobs\/([^/]+)\/?$/i);
+      if (jobPathMatch) {
+        const slugId = decodeURIComponent(jobPathMatch[1]);
+        setSearchSeed((prev) => ({ ...prev, jobId: slugId }));
+        setCurrentPage('jobs');
         return;
       }
       const refRoute = extractReferralRouteFromLocation();

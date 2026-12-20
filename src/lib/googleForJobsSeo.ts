@@ -354,6 +354,15 @@ export function buildJobPostingHtmlDescription(job: SeoJobInput): string {
   return parts.join('');
 }
 
+export function toJobSlug(rawId: string): string {
+  const cleaned = String(rawId || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return cleaned || 'doctor-job';
+}
+
 export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Record<string, unknown> {
   const cleanOrigin = originUrl.replace(/\/+$/, '');
   const title = String(job.position || job.title || job.jobTitle || 'Specialist Doctor').trim();
@@ -365,7 +374,7 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
   ).trim();
   const datePosted = toIsoDate(job.publishedDate);
   const validThrough = computeValidThroughIso(datePosted);
-  const jobUrl = `${cleanOrigin}/?jobId=${encodeURIComponent(job.id)}`;
+  const jobUrl = `${cleanOrigin}/jobs/${toJobSlug(job.id)}/`;
 
   const minLpa = Number(job.minSalaryLpa) || 0;
   const maxLpa = Number(job.maxSalaryLpa) || 0;
@@ -472,7 +481,7 @@ export function buildJobDetailMeta(job: SeoJobInput, originUrl: string) {
     .trim();
   const descBase = `Apply for ${titleText} at ${hospital} in ${city}${salarySnippet}. ${rawSummary}`;
   const description = descBase.length > 158 ? `${descBase.slice(0, 155)}...` : descBase;
-  const canonicalUrl = `${originUrl.replace(/\/+$/, '')}/?jobId=${encodeURIComponent(job.id)}`;
+  const canonicalUrl = `${originUrl.replace(/\/+$/, '')}/jobs/${toJobSlug(job.id)}/`;
 
   return {
     title: pageTitle,
@@ -783,7 +792,7 @@ export function applyDynamicGoogleForJobsSeo(params: {
             '@type': 'ListItem',
             position: idx + 1,
             name: job.position || job.title,
-            url: `${origin}/?jobId=${encodeURIComponent(job.id)}`,
+            url: `${origin}/jobs/${toJobSlug(job.id)}/`,
           })),
         },
       });
