@@ -41,6 +41,8 @@ export function validateNmcReg(reg: string): boolean {
 }
 
 export function formatSalaryRange(minLpa: number, maxLpa: number): string {
+  if (minLpa <= 0 && maxLpa <= 0) return 'As per market (Negotiable)';
+  if (minLpa === maxLpa) return `₹${minLpa}L / yr`;
   return `₹${minLpa}L – ₹${maxLpa}L / yr`;
 }
 

@@ -251,13 +251,19 @@ function replaceHeadTags(
   return out;
 }
 
+function formatStaticSalary(minSalaryLpa: number, maxSalaryLpa: number): string {
+  if (minSalaryLpa > 0 && maxSalaryLpa > 0) {
+    return minSalaryLpa === maxSalaryLpa
+      ? `₹${minSalaryLpa} LPA`
+      : `₹${minSalaryLpa}–₹${maxSalaryLpa} LPA`;
+  }
+  return 'As per current market (Negotiable)';
+}
+
 function buildStaticJobBody(job: SeoJobInput, allJobs: SeoJobInput[]): string {
   const title = job.position || job.title;
   const state = resolveIndianState(job.city, job.state);
-  const salaryText =
-    job.minSalaryLpa > 0 && job.maxSalaryLpa > 0
-      ? `₹${job.minSalaryLpa}–₹${job.maxSalaryLpa} LPA`
-      : 'As per experience & hospital norms';
+  const salaryText = formatStaticSalary(job.minSalaryLpa, job.maxSalaryLpa);
   const related = allJobs
     .filter((j) => j.id !== job.id)
     .slice(0, 8)
@@ -303,10 +309,11 @@ function buildStaticDirectoryBody(jobs: SeoJobInput[]): string {
     .map((job) => {
       const slug = toSafeSlug(job.id);
       const state = resolveIndianState(job.city, job.state);
+      const salaryText = formatStaticSalary(job.minSalaryLpa, job.maxSalaryLpa);
       return `<li style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:12px;">
         <h2 style="font-size:18px;margin:0 0 6px;"><a href="/jobs/${escapeHtml(slug)}/" style="color:#0B4F8C;text-decoration:none;">${escapeHtml(job.position || job.title)}</a></h2>
         <p style="margin:0 0 4px;font-size:14px;color:#334155;"><strong>${escapeHtml(job.hospitalName)}</strong> · ${escapeHtml(job.city)}, ${escapeHtml(state)}, India</p>
-        <p style="margin:0;font-size:13px;color:#475569;">${escapeHtml(job.specialty)} · ${escapeHtml(job.qualification)} · ₹${job.minSalaryLpa}–₹${job.maxSalaryLpa} LPA · ${job.minExperience}–${job.maxExperience} yrs</p>
+        <p style="margin:0;font-size:13px;color:#475569;">${escapeHtml(job.specialty)} · ${escapeHtml(job.qualification)} · ${escapeHtml(salaryText)} · ${job.minExperience}–${job.maxExperience} yrs</p>
       </li>`;
     })
     .join('\n');
@@ -394,8 +401,9 @@ async function main() {
     schema.url = canonicalUrl;
 
     const titleText = job.position || job.title;
+    const salaryText = formatStaticSalary(job.minSalaryLpa, job.maxSalaryLpa);
     const pageTitle = `${titleText} in ${job.city}, ${state} – ${job.hospitalName} | JobsNath.com`;
-    const description = `Apply for ${titleText} at ${job.hospitalName} in ${job.city}, ${state} (${job.qualification}, ₹${job.minSalaryLpa}–₹${job.maxSalaryLpa} LPA). Verified Pan-India hiring by Vardhman Consultancy Services since 2012.`;
+    const description = `Apply for ${titleText} at ${job.hospitalName} in ${job.city}, ${state} (${job.qualification}, ${salaryText}). Verified Pan-India hiring by Vardhman Consultancy Services since 2012.`;
     const keywords = [
       titleText,
       `${job.specialty} jobs in ${job.city}`,
