@@ -29,15 +29,15 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   const heightClass =
     size === 'hero'
-      ? 'h-16 sm:h-20'
-      : 'h-11 sm:h-12';
+      ? 'h-14 sm:h-16 md:h-20 max-w-full'
+      : 'h-9 sm:h-10 xl:h-11 max-w-[190px] sm:max-w-[230px] xl:max-w-[260px]';
 
   return (
-    <div className="inline-flex items-center shrink-0">
+    <div className="inline-flex items-center shrink-0 max-w-full">
       <img
         src={JOBSNATH_LOGO_SRC}
         alt="JobsNath.com — Your Career Partner Across India | Find Jobs, Grow Career, Build a Better Future"
-        className={`${heightClass} w-auto max-w-[320px] sm:max-w-[380px] object-contain mix-blend-multiply`}
+        className={`${heightClass} w-auto object-contain mix-blend-multiply`}
       />
     </div>
   );

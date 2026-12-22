@@ -57,9 +57,9 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs no-print">
+    <header className="sticky top-0 z-40 bg-white bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs no-print">
       <div className="h-1 w-full bg-gradient-to-r from-[#0B4F8C] via-[#15803D] to-amber-500" />
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-6">
+      <div className="max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-6 h-[68px] flex items-center justify-between gap-3 lg:gap-4 2xl:gap-6">
         {/* Zone 1: Jobsnath.com Top Brand Logo */}
         <button
           type="button"
@@ -73,7 +73,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Zone 2: Single-line Navigation Links + Locations Picker */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden xl:flex items-center gap-5 text-[13px] font-medium text-slate-700"
+          className="hidden xl:flex items-center gap-3.5 2xl:gap-5 text-[13px] font-medium text-slate-700 min-w-0"
         >
           {NAV_ITEMS.slice(0, 3).map((item) => {
             const active = currentPage === item.page;
