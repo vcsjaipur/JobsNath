@@ -1,0 +1,25 @@
+# JobsNath
+
+> JobsNath - India's Doctors & Hospital Jobs Platform. Jobs for Doctors, Nurses, Hospital Staff, Clinic Staff.
+
+## Key Pages
+- [Home](https://jobsnath.com/)
+- [Doctor Jobs](https://jobsnath.com/jobs/doctor)
+- [Nurse Jobs](https://jobsnath.com/jobs/nurse)
+- [Hospital Jobs](https://jobsnath.com/jobs/hospital)
+- [Clinic Jobs](https://jobsnath.com/jobs/clinic)
+
+## About
+JobsNath is a dedicated platform for Doctors and Hospital jobs in India. It connects Doctors, Nurses, and Hospital Staff with Hospitals and Clinics across India.
+
+## Categories
+- Doctor: MBBS, MD, MS, Specialist, Surgeon, Physician, Dentist
+- Nurse: Staff Nurse, ICU Nurse, OT Nurse, Home Nurse
+- Hospital Staff: Lab Technician, Pharmacist, X-Ray Tech, Receptionist, Admin
+- Clinic Staff: Clinic Assistant, Compounder
+
+## Location
+- Based in Jaipur, Rajasthan, India - Serving Pan India Hospital Jobs
+
+## Related Site
+- [JobsNia - Pharmaceutical Jobs](https://jobsnia.com/)
