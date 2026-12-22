@@ -220,9 +220,18 @@ function replaceHeadTags(
     /<meta\s+property="og:description"[\s\S]*?\/>/i,
     `<meta property="og:description" content="${escapeHtml(opts.description)}" />`
   );
+  const absoluteOgImage = `${ORIGIN}/og-jobsnath.jpg`;
   out = out.replace(
     /<meta\s+property="og:url"[\s\S]*?\/>/i,
     `<meta property="og:url" content="${escapeHtml(opts.canonicalUrl)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:image"[\s\S]*?\/>/i,
+    `<meta property="og:image" content="${escapeHtml(absoluteOgImage)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:image:secure_url"[\s\S]*?\/>/i,
+    `<meta property="og:image:secure_url" content="${escapeHtml(absoluteOgImage)}" />`
   );
   out = out.replace(
     /<meta\s+name="twitter:title"[\s\S]*?\/>/i,
@@ -231,6 +240,10 @@ function replaceHeadTags(
   out = out.replace(
     /<meta\s+name="twitter:description"[\s\S]*?\/>/i,
     `<meta name="twitter:description" content="${escapeHtml(opts.description)}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:image"[\s\S]*?\/>/i,
+    `<meta name="twitter:image" content="${escapeHtml(absoluteOgImage)}" />`
   );
   out = out.replace(
     /<link\s+rel="canonical"[\s\S]*?\/>/i,

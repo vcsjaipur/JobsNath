@@ -711,9 +711,25 @@ export function applyDynamicGoogleForJobsSeo(params: {
   setMeta('meta[property="og:description"]', meta.description, 'property', 'og:description');
   setMeta('meta[property="og:url"]', meta.canonicalUrl, 'property', 'og:url');
   setMeta('meta[property="og:image"]', absoluteOgImage, 'property', 'og:image');
+  setMeta('meta[property="og:image:secure_url"]', absoluteOgImage, 'property', 'og:image:secure_url');
+  setMeta('meta[property="og:image:type"]', 'image/jpeg', 'property', 'og:image:type');
+  setMeta('meta[property="og:image:width"]', '1600', 'property', 'og:image:width');
+  setMeta('meta[property="og:image:height"]', '533', 'property', 'og:image:height');
+  setMeta(
+    'meta[property="og:image:alt"]',
+    'JobsNath.com – Your Career Partner Across India',
+    'property',
+    'og:image:alt'
+  );
   setMeta('meta[name="twitter:title"]', meta.title, 'name', 'twitter:title');
   setMeta('meta[name="twitter:description"]', meta.description, 'name', 'twitter:description');
   setMeta('meta[name="twitter:image"]', absoluteOgImage, 'name', 'twitter:image');
+  setMeta(
+    'meta[name="twitter:image:alt"]',
+    'JobsNath.com – Your Career Partner Across India',
+    'name',
+    'twitter:image:alt'
+  );
 
   let canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonicalEl) {
