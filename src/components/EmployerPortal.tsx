@@ -29,6 +29,7 @@ import {
 } from '../data/catalog';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { syncClientQueryToEcosystem, syncJobToEcosystem } from '../lib/ecosystemSync';
+import { notifyJobChangeToIndexNow } from '../lib/indexNow';
 import { submitHospitalQueryToOpsPortal } from '../lib/opsPortalBridge';
 import { JOBSNATH_PORTAL_TAGS, postToResumeGodamWebhook } from '../lib/resumeGodamApi';
 import { attributeInboundReferral, ensureReferralIdentity, getInboundRefCode } from '../lib/referral';
@@ -381,6 +382,7 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
           message: `${jobPayload.employmentType} | Exp: ${jobPayload.minExperience}-${jobPayload.maxExperience} yrs | ${jobPayload.description}`,
         }).catch(() => ''),
       ]);
+      notifyJobChangeToIndexNow(jobRef.id);
       setJobTitle('');
       setJobDescription('');
       setStatusMsg(
@@ -474,6 +476,7 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
         jobId: editingJob.id,
         job: { ...editingJob, ...updates },
       }).catch(() => undefined);
+      notifyJobChangeToIndexNow(editingJob.id);
       setEditingJob(null);
       setStatusMsg(`Opening "${title}" updated successfully.`);
       await onRefreshData();
@@ -501,6 +504,7 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
           job: { ...job, status: nextStatus },
         });
       }
+      notifyJobChangeToIndexNow(job.id);
       await onRefreshData();
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, path);

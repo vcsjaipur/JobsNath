@@ -158,6 +158,7 @@ export interface MedicalJob {
   perks?: string;
   structuredJd?: StructuredJobDescription;
   publishedDate?: string;
+  validThrough?: string;
   publishedDateFormatted?: string;
   postedDate?: string;
   daysOld?: number | null;

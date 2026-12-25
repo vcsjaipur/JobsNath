@@ -57,6 +57,7 @@ import {
 } from '../data/catalog';
 import { ADMIN_EMAIL, auth, db, googleProvider, OperationType } from '../firebase';
 import { syncJobToEcosystem } from '../lib/ecosystemSync';
+import { notifyJobChangeToIndexNow } from '../lib/indexNow';
 import { JOBSNATH_PORTAL_TAGS } from '../lib/resumeGodamApi';
 import {
   dispatchLeadEmailAlert,
@@ -973,6 +974,7 @@ const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> 
           jobId: savedJobId,
           job: payload,
         }).catch(() => undefined);
+        notifyJobChangeToIndexNow(savedJobId);
       }
 
       setJobModalOpen(false);
@@ -1009,6 +1011,7 @@ const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> 
       } else {
         await updateHiddenJobIds(hiddenJobIds.filter((id) => id !== job.id));
       }
+      notifyJobChangeToIndexNow(job.id);
       setNotice(`Job "${job.title}" is now ${nextStatus === 'active' ? 'Live / Active' : 'Paused / Hidden'}.`);
       await onRefreshData();
     } catch (err) {
@@ -1091,6 +1094,7 @@ const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> 
       if (isCatalogOrFeed || !snap.exists() || targetId !== job.id) {
         await updateHiddenJobIds([...hiddenJobIds, job.id]);
       }
+      notifyJobChangeToIndexNow(job.id);
       setConfirmDeleteKey(null);
       setNotice(`Removed "${job.title}" from Home Page & Job Board.`);
       await onRefreshData();
@@ -1114,6 +1118,7 @@ const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> 
           updatedAt: serverTimestamp(),
         });
       }
+      notifyJobChangeToIndexNow(jobId);
       setNotice('Job restored to live Home Page & Job Board.');
       await onRefreshData();
     } catch (err) {

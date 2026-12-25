@@ -5,11 +5,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import {
+  buildLlmsTxt,
   buildRobotsTxt,
   buildSitemapXml,
   getPublicOrigin,
   injectGoogleForJobsSeoIntoHtml,
+  invalidateSeoJobsCache,
 } from './serverSeo.ts';
+import { INDEXNOW_KEY, INDEXNOW_KEY_FILENAME, INDEXNOW_KEY_LOCATION, INDEXNOW_ORIGIN } from './src/lib/indexNow.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -337,6 +340,31 @@ async function startServer() {
       .send(buildRobotsTxt(getPublicOrigin(req)));
   });
 
+  app.get(`/${INDEXNOW_KEY_FILENAME}`, (_req: Request, res: Response) => {
+    res
+      .status(200)
+      .set({
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=86400',
+      })
+      .send(INDEXNOW_KEY);
+  });
+
+  app.get('/llms.txt', async (req: Request, res: Response) => {
+    try {
+      const txt = await buildLlmsTxt(getPublicOrigin(req));
+      res
+        .status(200)
+        .set({
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=1800',
+        })
+        .send(txt);
+    } catch {
+      res.status(500).type('text/plain').send('Could not generate llms.txt.');
+    }
+  });
+
   app.get('/sitemap.xml', async (req: Request, res: Response) => {
     try {
       const xml = await buildSitemapXml(getPublicOrigin(req));
@@ -349,6 +377,53 @@ async function startServer() {
         .send(xml);
     } catch {
       res.status(500).type('text/plain').send('Could not generate sitemap.');
+    }
+  });
+
+  app.post('/api/indexnow/submit', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Too many requests.' });
+      return;
+    }
+
+    const body = req.body as { urls?: unknown } | null;
+    const rawUrls = Array.isArray(body?.urls) ? body.urls : [];
+    const safeUrls = Array.from(
+      new Set(
+        rawUrls
+          .map((u) => String(u ?? '').trim())
+          .filter((u) => u.startsWith(`${INDEXNOW_ORIGIN}/`) && u.length <= 500)
+      )
+    ).slice(0, 100);
+
+    if (safeUrls.length === 0) {
+      res.status(400).json({ ok: false, error: 'Provide at least one valid https://jobsnath.com/ URL.' });
+      return;
+    }
+
+    invalidateSeoJobsCache();
+
+    try {
+      const indexNowRes = await fetch('https://api.indexnow.org/indexnow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({
+          host: 'jobsnath.com',
+          key: INDEXNOW_KEY,
+          keyLocation: INDEXNOW_KEY_LOCATION,
+          urlList: safeUrls,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      res.status(200).json({
+        ok: indexNowRes.ok || indexNowRes.status === 202,
+        status: indexNowRes.status,
+        submitted: safeUrls.length,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'IndexNow submission error';
+      res.status(502).json({ ok: false, error: msg });
     }
   });
 

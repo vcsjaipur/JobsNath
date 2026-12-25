@@ -1,4 +1,4 @@
-# Cloudflare Pages HTTP headers for JobsNath.com
+# Cloudflare Pages / Workers Static Assets HTTP headers for JobsNath.com
 
 /admin
   X-Robots-Tag: noindex, nofollow, noarchive
@@ -27,6 +27,14 @@
 /robots.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=1800
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=1800
+
+/40b72dc2df34f52bafd575128b8cb0cb.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

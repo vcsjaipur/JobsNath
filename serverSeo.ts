@@ -6,6 +6,8 @@ import {
   buildJobPostingJsonLd,
   buildJobsFilterMeta,
   getRouteSeoMeta,
+  parseOptionalIsoDate,
+  toJobSlug,
   type SeoJobInput,
 } from './src/lib/googleForJobsSeo.ts';
 import type { PageRoute } from './src/types.ts';
@@ -120,9 +122,14 @@ function normalizeRawJobToSeo(id: string, raw: Record<string, unknown>): SeoJobI
   );
   const [minSal, maxSal] = parseNumericPair(
     raw.ctcBudget ?? raw.salary,
-    Number(raw.minSalaryLpa) || 24,
-    Number(raw.maxSalaryLpa) || 60
+    Number(raw.minSalaryLpa) || 0,
+    Number(raw.maxSalaryLpa) || 0
   );
+  const validThrough = parseOptionalIsoDate(String(raw.validThrough || '').trim()) || undefined;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  if (validThrough && validThrough < todayIso) return null;
+  const publishedDate =
+    parseOptionalIsoDate(String(raw.publishedDate || raw.createdAt || '').trim()) || undefined;
 
   return {
     id,
@@ -131,7 +138,7 @@ function normalizeRawJobToSeo(id: string, raw: Record<string, unknown>): SeoJobI
     position: title,
     hospitalName: String(raw.companyName || raw.hospitalName || 'Multi-Specialty Hospital').trim(),
     specialty: String(raw.specialty || raw.department || 'Medical Specialist').trim(),
-    qualification: String(raw.qualification || 'MBBS / MD / MS / DNB').trim(),
+    qualification: String(raw.qualification || '').trim(),
     city,
     state,
     location: `${city}, ${state}`,
@@ -143,7 +150,8 @@ function normalizeRawJobToSeo(id: string, raw: Record<string, unknown>): SeoJobI
     employmentType: String(raw.employmentType || 'Full-Time Consultant').trim(),
     description: String(raw.jdSummary || raw.description || raw.jobDescription || '').trim(),
     jdSummary: String(raw.jdSummary || raw.description || '').trim(),
-    publishedDate: String(raw.publishedDate || raw.createdAt || '').trim(),
+    publishedDate,
+    validThrough,
     openingsCount: Math.max(1, Number(raw.openingsCount || raw.vacancies || 1)),
     status: 'active',
   };
@@ -201,6 +209,10 @@ async function fetchVcsFeedJobs(): Promise<SeoJobInput[]> {
   }
 }
 
+export function invalidateSeoJobsCache(): void {
+  seoJobsCache = null;
+}
+
 export async function getActiveJobsForSeo(): Promise<SeoJobInput[]> {
   if (seoJobsCache && Date.now() - seoJobsCache.ts < SEO_CACHE_TTL_MS) {
     return seoJobsCache.jobs;
@@ -213,9 +225,14 @@ export async function getActiveJobsForSeo(): Promise<SeoJobInput[]> {
     fetchVcsFeedJobs(),
   ]);
 
+  const todayIso = new Date().toISOString().slice(0, 10);
   const byId = new Map<string, SeoJobInput>();
   for (const j of [...localJobs, ...opsJobs, ...vcsJobs, ...feedJobs, ...SHOWCASE_JOBS]) {
     if (!j.id || byId.has(j.id)) continue;
+    const st = String(j.status || 'active').trim().toLowerCase();
+    if (st !== 'active' && st !== 'open' && st !== 'published' && st !== '') continue;
+    const vt = parseOptionalIsoDate(j.validThrough);
+    if (vt && vt < todayIso) continue;
     byId.set(j.id, j);
   }
 
@@ -247,7 +264,20 @@ function safeJsonLdForHtml(data: unknown): string {
 
 export function buildRobotsTxt(origin: string): string {
   const clean = origin.replace(/\/+$/, '');
-  return [
+  const aiBots = [
+    'GPTBot',
+    'OAI-SearchBot',
+    'ChatGPT-User',
+    'ClaudeBot',
+    'Claude-Web',
+    'PerplexityBot',
+    'Google-Extended',
+    'Applebot-Extended',
+    'Bingbot',
+    'Amazonbot',
+    'meta-externalagent',
+  ];
+  const lines = [
     'User-agent: *',
     'Allow: /',
     'Disallow: /api/',
@@ -256,7 +286,44 @@ export function buildRobotsTxt(origin: string): string {
     'Disallow: /vcs-admin',
     'Disallow: /admin-login',
     '',
-    `Sitemap: ${clean}/sitemap.xml`,
+    '# AI Search & Answer Engine Crawlers',
+  ];
+  for (const bot of aiBots) {
+    lines.push(`User-agent: ${bot}`, 'Allow: /', 'Disallow: /api/', 'Disallow: /admin', '');
+  }
+  lines.push(`Sitemap: ${clean}/sitemap.xml`, '');
+  return lines.join('\n');
+}
+
+export async function buildLlmsTxt(origin: string): Promise<string> {
+  const clean = origin.replace(/\/+$/, '');
+  const jobs = await getActiveJobsForSeo();
+  const latestLines = jobs.map((job) => {
+    const slug = toJobSlug(job.id);
+    const title = String(job.position || job.title).trim();
+    const city = String(job.city || 'India').trim();
+    return `- ${title} in ${city}: ${clean}/jobs/${slug}/`;
+  });
+
+  return [
+    '# JobsNath.com',
+    '> JobsNath.com is a job portal for Doctors, medical, healthcare, and hospital jobs in India.',
+    'JobsNath.com helps MBBS, MD, MS, BDS, MDS, BAMS, BHMS, Nursing, Pharmacy, Lab Technician, and Paramedical candidates find jobs in hospitals, clinics, nursing homes, diagnostic centres, and healthcare organisations across India.',
+    '## Main Pages',
+    `- Home: ${clean}/`,
+    `- All Jobs: ${clean}/jobs/`,
+    `- Sitemap: ${clean}/sitemap.xml`,
+    '## Job Categories',
+    '- Doctor jobs: MBBS, MD, MS, DNB, Specialist and Super Specialist',
+    '- Dental jobs: BDS and MDS',
+    '- AYUSH jobs: BAMS, BHMS and BUMS',
+    '- Nursing jobs: GNM, B.Sc Nursing and ANM',
+    '- Paramedical jobs: Lab Technician, Radiology, OT Technician, Dialysis and Physiotherapy',
+    '- Pharmacy jobs',
+    '- Hospital administration, front office, billing and other healthcare jobs',
+    '- Fresher and experienced healthcare jobs',
+    '## Latest Jobs',
+    ...latestLines,
     '',
   ].join('\n');
 }
@@ -268,6 +335,7 @@ export async function buildSitemapXml(origin: string): Promise<string> {
 
   const staticRoutes: Array<{ path: string; changefreq: string; priority: string }> = [
     { path: '/', changefreq: 'daily', priority: '1.0' },
+    { path: '/jobs/', changefreq: 'hourly', priority: '0.96' },
     { path: '/?page=jobs', changefreq: 'hourly', priority: '0.95' },
     { path: '/?page=submit-requirements', changefreq: 'weekly', priority: '0.85' },
     { path: '/?page=resume-builder', changefreq: 'weekly', priority: '0.8' },
@@ -292,6 +360,11 @@ export async function buildSitemapXml(origin: string): Promise<string> {
     pushUrl(`${clean}${r.path}`, todayIso, r.changefreq, r.priority);
   }
 
+  for (const job of jobs) {
+    const pub = parseOptionalIsoDate(job.publishedDate || job.createdAt) || todayIso;
+    pushUrl(`${clean}/jobs/${toJobSlug(job.id)}/`, pub, 'daily', '0.92');
+  }
+
   for (const c of TOP_CITIES) {
     if (c.name === 'All India') continue;
     pushUrl(
@@ -302,20 +375,13 @@ export async function buildSitemapXml(origin: string): Promise<string> {
     );
   }
 
-  for (const spec of MEDICAL_SPECIALTIES.slice(0, 12)) {
+  for (const spec of MEDICAL_SPECIALTIES) {
     pushUrl(
       `${clean}/?page=jobs&specialty=${encodeURIComponent(spec)}`,
       todayIso,
       'daily',
       '0.86'
     );
-  }
-
-  for (const job of jobs) {
-    const pub = (job.publishedDate || '').match(/^(\d{4})-(\d{2})-(\d{2})/)
-      ? String(job.publishedDate).slice(0, 10)
-      : todayIso;
-    pushUrl(`${clean}/?jobId=${encodeURIComponent(job.id)}`, pub, 'daily', '0.9');
   }
 
   return [

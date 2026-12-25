@@ -23,6 +23,8 @@ export interface SeoJobInput {
   description: string;
   jdSummary?: string;
   publishedDate?: string;
+  validThrough?: string;
+  createdAt?: unknown;
   openingsCount?: number;
   status?: string;
   structuredJd?: {
@@ -253,28 +255,33 @@ function inferBranchAndCredential(job: SeoJobInput): {
   };
 }
 
-function toIsoDate(raw?: string): string {
-  const cleaned = String(raw || '').trim();
+export function parseOptionalIsoDate(raw?: unknown): string | null {
+  if (!raw) return null;
+  if (raw instanceof Date) {
+    return Number.isNaN(raw.getTime()) ? null : raw.toISOString().slice(0, 10);
+  }
+  if (typeof raw === 'object' && raw !== null && 'toDate' in raw && typeof (raw as { toDate?: unknown }).toDate === 'function') {
+    const dt = (raw as { toDate: () => Date }).toDate();
+    return dt instanceof Date && !Number.isNaN(dt.getTime()) ? dt.toISOString().slice(0, 10) : null;
+  }
+  const cleaned = String(raw).trim();
+  if (!cleaned) return null;
   const ymd = cleaned.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (ymd) {
     return `${ymd[1]}-${ymd[2]}-${ymd[3]}`;
   }
-  if (cleaned) {
-    const parsed = new Date(cleaned);
-    if (!Number.isNaN(parsed.getTime())) {
-      return parsed.toISOString().slice(0, 10);
-    }
+  const parsed = new Date(cleaned);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toISOString().slice(0, 10);
   }
-  return new Date().toISOString().slice(0, 10);
+  return null;
 }
 
-// Strict datePosted + 30 days (Google for Jobs eligible)
-function computeValidThroughIso(datePostedIso: string): string {
-  const posted = new Date(`${datePostedIso}T00:00:00Z`);
-  if (Number.isNaN(posted.getTime())) {
-    return new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-  }
-  return new Date(posted.getTime() + 30 * 86400000).toISOString().slice(0, 10);
+export function formatJobPageTitle(rawTitle: string, city: string): string {
+  const cleanTitle = String(rawTitle || 'Doctor Opening').trim();
+  const cleanCity = String(city || 'India').trim();
+  const suffix = /\bjob\s*$/i.test(cleanTitle) ? 'in' : 'Job in';
+  return `${cleanTitle} ${suffix} ${cleanCity} | JobsNath.com`;
 }
 
 export function mapGoogleEmploymentType(raw?: string): string {
@@ -369,11 +376,14 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
   const city = String(job.city || job.location || 'Jaipur').trim();
   const state = resolveIndianState(city, job.state);
   const branchInfo = inferBranchAndCredential(job);
-  const qualification = String(
-    job.qualification || job.structuredJd?.candidateProfile || branchInfo.defaultQualification
+  const hospitalName = String(
+    job.hospitalName || job.companyName || 'Vardhman Consultancy Services'
   ).trim();
-  const datePosted = toIsoDate(job.publishedDate);
-  const validThrough = computeValidThroughIso(datePosted);
+  const qualification = String(
+    job.qualification || job.structuredJd?.candidateProfile || ''
+  ).trim();
+  const datePosted = parseOptionalIsoDate(job.publishedDate || job.createdAt);
+  const validThrough = parseOptionalIsoDate(job.validThrough);
   const jobUrl = `${cleanOrigin}/jobs/${toJobSlug(job.id)}/`;
 
   const minLpa = Number(job.minSalaryLpa) || 0;
@@ -387,24 +397,17 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
     description: buildJobPostingHtmlDescription(job),
     identifier: {
       '@type': 'PropertyValue',
-      name: 'Vardhman Consultancy Services – JobsNath.com',
+      name: 'JobsNath.com – Vardhman Consultancy Services',
       value: job.mandateCode || job.id,
     },
-    datePosted,
-    validThrough,
+    ...(datePosted ? { datePosted } : {}),
+    ...(validThrough ? { validThrough } : {}),
     employmentType: mapGoogleEmploymentType(job.structuredJd?.employmentType || job.employmentType),
     hiringOrganization: {
       '@type': 'Organization',
-      name: 'Vardhman Consultancy Services',
-      sameAs: 'https://www.jobsnath.com',
+      name: hospitalName,
+      sameAs: 'https://jobsnath.com',
       logo: `${cleanOrigin}/og-jobsnath.jpg`,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'Vaishali Nagar',
-        addressLocality: 'Jaipur',
-        addressRegion: 'Rajasthan',
-        addressCountry: 'IN',
-      },
     },
     jobLocation: {
       '@type': 'Place',
@@ -421,7 +424,7 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
     },
     industry: 'Healthcare & Medical Services',
     occupationalCategory: branchInfo.occupationalCategory,
-    qualifications: qualification,
+    ...(qualification ? { qualifications: qualification } : {}),
     educationRequirements: {
       '@type': 'EducationalOccupationalCredential',
       credentialCategory: branchInfo.credentialCategory,
@@ -471,9 +474,7 @@ export function buildJobDetailMeta(job: SeoJobInput, originUrl: string) {
         ? ` · Up to ₹${maxLpa}L/yr`
         : '';
 
-  const rawHead = `${titleText} in ${city} – ${hospital}`;
-  const trimmedHead = rawHead.length > 88 ? `${rawHead.slice(0, 85).trim()}...` : rawHead;
-  const pageTitle = `${trimmedHead} | JobsNath.com`;
+  const pageTitle = formatJobPageTitle(titleText, city);
   const rawSummary = String(
     job.structuredJd?.overview || job.jdSummary || job.description || ''
   )

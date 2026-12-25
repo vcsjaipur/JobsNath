@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MEDICAL_SPECIALTIES, SHOWCASE_JOBS, TOP_CITIES } from '../src/data/catalog.ts';
+import { COMPANY_INFO, MEDICAL_SPECIALTIES, SHOWCASE_JOBS, TOP_CITIES } from '../src/data/catalog.ts';
 import {
   buildJobPostingJsonLd,
+  formatJobPageTitle,
+  parseOptionalIsoDate,
   resolveIndianState,
   type SeoJobInput,
 } from '../src/lib/googleForJobsSeo.ts';
@@ -93,6 +95,10 @@ function normalizeRawJob(id: string, raw: Record<string, unknown>): SeoJobInput 
   const st = String(raw.status || 'active').trim().toLowerCase();
   if (st !== 'active' && st !== 'open' && st !== 'published' && st !== '') return null;
 
+  const validThrough = parseOptionalIsoDate(String(raw.validThrough || '').trim()) || undefined;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  if (validThrough && validThrough < todayIso) return null;
+
   const portalTarget = String(raw.targetPortal || raw.portalTarget || raw.portalSource || 'jobsnath')
     .trim()
     .toLowerCase();
@@ -118,14 +124,16 @@ function normalizeRawJob(id: string, raw: Record<string, unknown>): SeoJobInput 
 
   const [minExp, maxExp] = parseNumericPair(
     raw.experienceRequired ?? raw.experience,
-    Number(raw.minExperience) || 2,
-    Number(raw.maxExperience) || 12
+    Number(raw.minExperience) || 0,
+    Number(raw.maxExperience) || 0
   );
   const [minSal, maxSal] = parseNumericPair(
     raw.ctcBudget ?? raw.salary,
-    Number(raw.minSalaryLpa) || 24,
-    Number(raw.maxSalaryLpa) || 60
+    Number(raw.minSalaryLpa) || 0,
+    Number(raw.maxSalaryLpa) || 0
   );
+  const publishedDate =
+    parseOptionalIsoDate(String(raw.publishedDate || raw.createdAt || '').trim()) || undefined;
 
   return {
     id,
@@ -134,7 +142,7 @@ function normalizeRawJob(id: string, raw: Record<string, unknown>): SeoJobInput 
     position: title,
     hospitalName: String(raw.companyName || raw.hospitalName || 'Multi-Specialty Hospital').trim(),
     specialty: String(raw.specialty || raw.department || 'Medical Specialist').trim(),
-    qualification: String(raw.qualification || 'MBBS / MD / MS / DM / MCh / DNB / DGO').trim(),
+    qualification: String(raw.qualification || '').trim(),
     city,
     state,
     location: `${city}, ${state}`,
@@ -146,7 +154,8 @@ function normalizeRawJob(id: string, raw: Record<string, unknown>): SeoJobInput 
     employmentType: String(raw.employmentType || 'Full-Time Consultant').trim(),
     description: String(raw.jdSummary || raw.description || raw.jobDescription || '').trim(),
     jdSummary: String(raw.jdSummary || raw.description || '').trim(),
-    publishedDate: String(raw.publishedDate || raw.createdAt || '').trim(),
+    publishedDate,
+    validThrough,
     openingsCount: Math.max(1, Number(raw.openingsCount || raw.vacancies || 1)),
     status: 'active',
   };
@@ -182,8 +191,13 @@ async function collectAllJobs(): Promise<SeoJobInput[]> {
   const remoteSets = await Promise.all(
     FIRESTORE_SOURCES.map((s) => fetchFirestoreSource(s.dbId, s.collection))
   );
+  const todayIso = new Date().toISOString().slice(0, 10);
   const bySlug = new Map<string, SeoJobInput>();
   for (const job of [...SHOWCASE_JOBS, ...remoteSets.flat()]) {
+    const st = String(job.status || 'active').trim().toLowerCase();
+    if (st !== 'active' && st !== 'open' && st !== 'published' && st !== '') continue;
+    const validThrough = parseOptionalIsoDate(job.validThrough);
+    if (validThrough && validThrough < todayIso) continue;
     const slug = toSafeSlug(job.id);
     if (!slug || bySlug.has(slug)) continue;
     bySlug.set(slug, { ...job, id: job.id });
@@ -300,11 +314,18 @@ function buildStaticJobBody(job: SeoJobInput, allJobs: SeoJobInput[]): string {
           <div><dt style="font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;">Annual Package</dt><dd style="margin:4px 0 0;font-weight:600;">${escapeHtml(salaryText)}</dd></div>
           <div><dt style="font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;">Experience</dt><dd style="margin:4px 0 0;font-weight:600;">${job.minExperience}–${job.maxExperience} Years</dd></div>
           <div><dt style="font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;">Location</dt><dd style="margin:4px 0 0;font-weight:600;">${escapeHtml(job.city)}, ${escapeHtml(state)}, India</dd></div>
-          <div><dt style="font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;">Employment Type</dt><dd style="margin:4px 0 0;font-weight:600;">Full-Time</dd></div>
+          <div><dt style="font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;">Employment Type</dt><dd style="margin:4px 0 0;font-weight:600;">${escapeHtml(job.employmentType || 'Full-Time')}</dd></div>
+          ${parseOptionalIsoDate(job.publishedDate || job.createdAt) ? `<div><dt style="font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;">Date Posted</dt><dd style="margin:4px 0 0;font-weight:600;">${escapeHtml(String(parseOptionalIsoDate(job.publishedDate || job.createdAt)))}</dd></div>` : ''}
+          ${parseOptionalIsoDate(job.validThrough) ? `<div><dt style="font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;">Valid Through</dt><dd style="margin:4px 0 0;font-weight:600;">${escapeHtml(String(parseOptionalIsoDate(job.validThrough)))}</dd></div>` : ''}
         </dl>
         <section style="margin-bottom:24px;">
           <h2 style="font-size:18px;color:#0f172a;margin:0 0 8px;">Job Description</h2>
           <p style="color:#334155;">${escapeHtml(job.description || `${title} opening at ${job.hospitalName} in ${job.city}, ${state}, India.`)}</p>
+        </section>
+        <section style="margin-bottom:24px;padding:16px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;">
+          <h2 style="font-size:16px;color:#071D3C;margin:0 0 8px;">How to Apply</h2>
+          <p style="margin:0 0 8px;color:#334155;">Apply directly online on JobsNath.com (no login required), or reach Vardhman Consultancy Services:</p>
+          <p style="margin:0;font-size:14px;color:#0f172a;">Phone / WhatsApp: <strong>${escapeHtml(COMPANY_INFO.mobile)}</strong> · Email: <strong>${escapeHtml(COMPANY_INFO.email)}</strong> · Office: ${escapeHtml(COMPANY_INFO.address)}</p>
         </section>
         <p style="margin:24px 0;">
           <a href="/?jobId=${encodeURIComponent(job.id)}" style="display:inline-block;background:#0B4F8C;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;">Apply Directly on JobsNath.com (No Login Required)</a>
@@ -379,7 +400,7 @@ function buildSitemap(jobs: SeoJobInput[]): string {
     push(`${ORIGIN}/?page=jobs&city=${encodeURIComponent(c.name)}`, todayIso, 'daily', '0.88');
   }
 
-  for (const spec of MEDICAL_SPECIALTIES.slice(0, 15)) {
+  for (const spec of MEDICAL_SPECIALTIES) {
     push(`${ORIGIN}/?page=jobs&specialty=${encodeURIComponent(spec)}`, todayIso, 'daily', '0.86');
   }
 
@@ -394,6 +415,37 @@ function buildSitemap(jobs: SeoJobInput[]): string {
   ].join('\n');
 }
 
+function buildLlmsTxt(jobs: SeoJobInput[]): string {
+  const latestLines = jobs.map((job) => {
+    const slug = toSafeSlug(job.id);
+    const title = String(job.position || job.title).trim();
+    const city = String(job.city || 'India').trim();
+    return `- ${title} in ${city}: ${ORIGIN}/jobs/${slug}/`;
+  });
+
+  return [
+    '# JobsNath.com',
+    '> JobsNath.com is a job portal for Doctors, medical, healthcare, and hospital jobs in India.',
+    'JobsNath.com helps MBBS, MD, MS, BDS, MDS, BAMS, BHMS, Nursing, Pharmacy, Lab Technician, and Paramedical candidates find jobs in hospitals, clinics, nursing homes, diagnostic centres, and healthcare organisations across India.',
+    '## Main Pages',
+    `- Home: ${ORIGIN}/`,
+    `- All Jobs: ${ORIGIN}/jobs/`,
+    `- Sitemap: ${ORIGIN}/sitemap.xml`,
+    '## Job Categories',
+    '- Doctor jobs: MBBS, MD, MS, DNB, Specialist and Super Specialist',
+    '- Dental jobs: BDS and MDS',
+    '- AYUSH jobs: BAMS, BHMS and BUMS',
+    '- Nursing jobs: GNM, B.Sc Nursing and ANM',
+    '- Paramedical jobs: Lab Technician, Radiology, OT Technician, Dialysis and Physiotherapy',
+    '- Pharmacy jobs',
+    '- Hospital administration, front office, billing and other healthcare jobs',
+    '- Fresher and experienced healthcare jobs',
+    '## Latest Jobs',
+    ...latestLines,
+    '',
+  ].join('\n');
+}
+
 async function main() {
   const indexHtmlPath = path.join(DIST_DIR, 'index.html');
   if (!fs.existsSync(indexHtmlPath)) {
@@ -403,9 +455,13 @@ async function main() {
   const jobs = await collectAllJobs();
 
   const jobsDir = path.join(DIST_DIR, 'jobs');
+  // Remove stale job folders so expired/removed jobs never linger as static HTML
+  if (fs.existsSync(jobsDir)) {
+    fs.rmSync(jobsDir, { recursive: true, force: true });
+  }
   fs.mkdirSync(jobsDir, { recursive: true });
 
-  // 1. Static HTML + JobPosting JSON-LD page for EVERY individual job
+  // 1. Static HTML + JobPosting JSON-LD page for EVERY individual live job
   for (const job of jobs) {
     const slug = toSafeSlug(job.id);
     const state = resolveIndianState(job.city, job.state);
@@ -415,8 +471,8 @@ async function main() {
 
     const titleText = job.position || job.title;
     const salaryText = formatStaticSalary(job.minSalaryLpa, job.maxSalaryLpa);
-    const pageTitle = `${titleText} in ${job.city}, ${state} – ${job.hospitalName} | JobsNath.com`;
-    const description = `Apply for ${titleText} at ${job.hospitalName} in ${job.city}, ${state} (${job.qualification}, ${salaryText}). Verified Pan-India hiring by Vardhman Consultancy Services since 2012.`;
+    const pageTitle = formatJobPageTitle(titleText, job.city);
+    const description = `Apply for ${titleText} at ${job.hospitalName} in ${job.city}, ${state} (${job.qualification ? `${job.qualification}, ` : ''}${salaryText}). Verified Pan-India hiring by Vardhman Consultancy Services since 2012.`;
     const keywords = [
       titleText,
       `${job.specialty} jobs in ${job.city}`,
@@ -441,7 +497,7 @@ async function main() {
     ];
 
     let jobHtml = replaceHeadTags(baseHtml, {
-      title: pageTitle.length > 96 ? `${titleText} in ${job.city} | JobsNath.com` : pageTitle,
+      title: pageTitle,
       description: description.length > 158 ? `${description.slice(0, 155)}...` : description,
       keywords,
       canonicalUrl,
@@ -492,13 +548,18 @@ async function main() {
   );
   fs.writeFileSync(path.join(jobsDir, 'index.html'), dirHtml, 'utf-8');
 
-  // 3. Regenerate sitemap.xml with all static /jobs/<slug>/ pages + routes
+  // 3. Regenerate sitemap.xml with all live static /jobs/<slug>/ pages + main & category routes
   const sitemapXml = buildSitemap(jobs);
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
   fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
 
+  // 4. Regenerate llms.txt with exact requested template + all live job URLs
+  const llmsTxt = buildLlmsTxt(jobs);
+  fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), llmsTxt, 'utf-8');
+  fs.writeFileSync(path.join(PUBLIC_DIR, 'llms.txt'), llmsTxt, 'utf-8');
+
   console.info(
-    `[Static Jobs SEO] Generated ${jobs.length} static job HTML pages under dist/jobs/<slug>/index.html + dist/jobs/index.html + sitemap.xml`
+    `[Static Jobs SEO] Generated ${jobs.length} static job HTML pages under dist/jobs/<slug>/index.html + dist/jobs/index.html + sitemap.xml + llms.txt`
   );
 }
 
