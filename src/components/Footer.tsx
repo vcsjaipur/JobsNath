@@ -26,8 +26,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectLocation }) 
       <div className="h-1.5 w-full bg-gradient-to-r from-[#0B4F8C] via-[#15803D] to-amber-500" />
 
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          <div className="lg:col-span-1 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.1fr_1fr_0.95fr_0.9fr_1.5fr] gap-8 xl:gap-9">
+          <div className="space-y-4">
             <BrandLogo variant="vardhman" size="footer" />
             <p className="text-sm text-slate-300 leading-relaxed">
               Dedicated Pan-India Doctors & Hospital Staffing Portal powered by Vardhman
@@ -148,13 +148,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectLocation }) 
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-sky-400 shrink-0" />
-                <a href={`mailto:${COMPANY_INFO.email}`} className="hover:text-white break-all">
+                <a
+                  href={`mailto:${COMPANY_INFO.email}`}
+                  className="hover:text-white whitespace-nowrap text-[13px] sm:text-sm"
+                >
                   {COMPANY_INFO.email}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Globe className="w-4 h-4 text-sky-400 shrink-0" />
-                <span>{COMPANY_INFO.domain}</span>
+                <span className="whitespace-nowrap">{COMPANY_INFO.domain}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <ExternalLink className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -162,7 +165,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectLocation }) 
                   href="https://www.JobsNia.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white font-semibold text-emerald-300"
+                  className="hover:text-white font-semibold text-emerald-300 whitespace-nowrap"
                 >
                   www.JobsNia.com
                 </a>
@@ -173,7 +176,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectLocation }) 
                   href="https://www.vardhmanconsultancy.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white font-semibold text-amber-200"
+                  className="hover:text-white font-semibold text-amber-200 whitespace-nowrap text-[13px] sm:text-sm"
                 >
                   www.vardhmanconsultancy.com
                 </a>
