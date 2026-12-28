@@ -1197,7 +1197,7 @@ const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> 
         });
       });
       await batch.commit();
-      setNotice('Published 10 Pan-India Flagship Hospital Openings to live Firestore.');
+      setNotice('Published 10 Hospital Openings to live list.');
       await onRefreshData();
     } catch (err) {
       setErrorBanner(logAndFormatFirestoreError(err, OperationType.WRITE, path));
@@ -1495,7 +1495,7 @@ const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> 
           rewardApprovalStatus: 'flagged_fake',
           pointsAwarded: 0,
           cashRewardInr: 0,
-          fakeCheckNote: 'Flagged by Vardhman Admin Audit (Duplicate / Unverified Referral)',
+          fakeCheckNote: 'Flagged as Duplicate / Unverified Referral',
           updatedAt: serverTimestamp(),
         });
         setNotice(`Referral ${rec.referredName} flagged as Fake / Rejected.`);

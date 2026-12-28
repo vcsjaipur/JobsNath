@@ -79,7 +79,7 @@ const STEPS = [
   {
     step: 'Step 1',
     title: 'Apna Unique Referral Link Banao',
-    desc: 'Har Doctor ko unique JN2026-0001 link aur har Hospital ko JH2026-0001 link auto milta hai. Aapka Firebase ID hamesha confidential rehta hai.',
+    desc: 'Aapka link sirf aapke naam se chalega. Aapki jaankari kisi ko nahi dikhegi.',
     accent: 'border-t-[#0B4F8C] bg-sky-50/60',
   },
   {
@@ -91,47 +91,41 @@ const STEPS = [
   {
     step: 'Step 3',
     title: 'Dost Register Kare',
-    desc: 'Dost aapke link se full application form bhare aur CV Upload kare. Without CV No Submit rule referral me bhi strict lagu rahega.',
+    desc: 'Dost ka naam, number aur CV aane par points milenge.',
     accent: 'border-t-amber-500 bg-amber-50/60',
   },
   {
     step: 'Step 4',
     title: 'Reward Pao (Live Track)',
-    desc: 'Dost ka verified registration + CV upload hote hi Points credit honge, aur Job lagte hi ₹1,000 Cash Reward portal me live track hoga.',
+    desc: 'Dost ka naam, number aur CV aane par points milenge, aur dost ki job lagne par Rs 1,000 milega.',
     accent: 'border-t-indigo-600 bg-indigo-50/60',
   },
 ] as const;
 
 const REWARD_TIERS = [
   {
-    milestone: '1 Successful Referral',
-    reward: '100 Points',
-    detail: 'Verified doctor registration + CV upload par turant points',
+    milestone: '1 refer = 100 points = Rs 50',
+    reward: '100 Points (Rs 50)',
+    detail: 'Dost ka naam, number aur CV aane par points milenge.',
     color: 'border-t-[#0B4F8C]',
   },
   {
-    milestone: '5 Successful Referrals',
-    reward: '500 Points + Jobsnath T-Shirt / Gift',
-    detail: 'Official Jobsnath Gift hamper & T-Shirt dispatch',
+    milestone: '5 refer = T-Shirt',
+    reward: 'T-Shirt',
+    detail: '5 successful referrals par JobsNath T-Shirt gift.',
     color: 'border-t-[#0F766E]',
   },
   {
-    milestone: '10 Successful Referrals',
-    reward: '1,000 Points + ₹500 Cash Reward',
-    detail: 'Milestone cash bonus directly verified by Vardhman team',
+    milestone: '10 refer = Rs 500',
+    reward: 'Rs 500',
+    detail: '10 successful referrals par Rs 500 reward.',
     color: 'border-t-emerald-600',
   },
   {
-    milestone: 'Dost Ki Job Lagte Hi',
-    reward: '₹1,000 Cash Reward / 2,000 Points',
-    detail: 'Hospital joining confirm hone par full placement reward',
+    milestone: 'Dost ki job lagne par = Rs 1,000',
+    reward: 'Rs 1,000',
+    detail: 'Hospital joining confirm hone par dost ki job lagne par Rs 1,000 milega.',
     color: 'border-t-amber-500',
-  },
-  {
-    milestone: 'Top Referrer of Month',
-    reward: '₹5,000 + Certificate + Top Badge',
-    detail: 'Monthly Jaipur / Rajasthan / All India Champion Award',
-    color: 'border-t-rose-500',
   },
   {
     milestone: 'Hospital-to-Hospital Refer',
@@ -191,14 +185,18 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
   const [redeemBusy, setRedeemBusy] = useState(false);
   const [redeemNotice, setRedeemNotice] = useState<string | null>(null);
 
-  const previewCode = myCode || (employerProfile ? 'JH2026-0001' : 'JN2026-0001');
+  const previewCode = myCode || '';
   const previewName =
     myDisplayName ||
     candidateProfile?.fullName ||
+    employerProfile?.contactPerson ||
     employerProfile?.hospitalName ||
     user?.displayName ||
-    'Dr. JobsNath Member';
-  const shareUrl = useMemo(() => buildReferralUrl(previewCode), [previewCode]);
+    '';
+  const shareUrl = useMemo(
+    () => (previewCode ? buildReferralUrl(previewCode) : 'https://jobsnath.com/refer'),
+    [previewCode]
+  );
 
   const stats = useMemo(
     () => computeReferralStats(referralRecords, redemptions),
@@ -364,7 +362,7 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
       .slice(0, 10);
   }, [leaderboard, leaderboardFilter]);
 
-  const shareMessage = `Aapke Dost ${previewName} ne aapko Jobsnath.com (By Vardhman Consultancy Services, Since 2012) pe Invite kiya hai! Doctor / Hospital Job ke liye mere Referral Link se register karein & apna CV upload karein: ${shareUrl} (Code: ${previewCode})`;
+  const shareMessage = `Aapke Dost${previewName ? ` ${previewName}` : ''} ne aapko JobsNath pe Invite kiya hai! Doctor / Hospital Job ke liye mere Referral Link se register karein & apna CV upload karein: ${shareUrl}${previewCode ? ` (Code: ${previewCode})` : ''}`;
 
   const handleCopyLink = async (text = shareUrl, label = 'Referral link copied!') => {
     try {
@@ -402,8 +400,12 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
     setInviteError(null);
     setInviteFeedback(null);
 
-    if (!user || !myCode) {
+    if (!user) {
       onOpenAuthModal('jobseeker');
+      return;
+    }
+    if (!myCode) {
+      setInviteError('Aapka referral link load ho raha hai, kripya ek second baad try karein.');
       return;
     }
 
@@ -481,8 +483,12 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
     e.preventDefault();
     setRedeemNotice(null);
 
-    if (!user || !myCode) {
+    if (!user) {
       onOpenAuthModal('jobseeker');
+      return;
+    }
+    if (!myCode) {
+      setRedeemNotice('Aapka referral link load ho raha hai, kripya ek second baad try karein.');
       return;
     }
 
@@ -604,45 +610,43 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
               </div>
 
               <h1 className="font-display text-[clamp(2.1rem,3.6vw,3.3rem)] font-extrabold tracking-tight leading-[1.08] text-balance">
-                Refer Karo - Earn Karo -{' '}
-                <span className="text-amber-300">Doctor Ko Job Dilao</span>
+                Refer Karo -{' '}
+                <span className="text-amber-300">Dost ki job lagne par Rs 1,000 milega</span>
               </h1>
 
               <p className="text-base sm:text-xl font-semibold text-emerald-200 leading-snug">
-                Aapka Ek Referral - Kisi Doctor Ka Future + Aapka Reward
+                Refer Karo - Earn Karo - Doctor Ko Job Dilao
               </p>
 
               <p className="text-sm text-sky-100 leading-relaxed max-w-2xl">
-                By {COMPANY_INFO.parentCompany} · Since {COMPANY_INFO.establishedYear} ·{' '}
-                {COMPANY_INFO.domain} — Earn 100 Points on every Doctor registration + CV upload,
-                ₹1,000 Cash Reward when your friend gets placed, and 1,000 Points per Verified
-                Hospital referral!
+                1 refer = 100 points = Rs 50 · 5 refer = T-Shirt · 10 refer = Rs 500 · Dost ki job
+                lagne par = Rs 1,000. Dost ka naam, number aur CV aane par points milenge.
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                 <div className="bg-white/10 border border-white/20 rounded-xl p-3.5">
                   <p className="font-display text-xl font-extrabold text-amber-300 tabular-nums">
-                    100 Pts
+                    Rs 50
                   </p>
-                  <p className="text-[11px] text-sky-100 mt-0.5">Per Verified CV Referral</p>
-                </div>
-                <div className="bg-white/10 border border-white/20 rounded-xl p-3.5">
-                  <p className="font-display text-xl font-extrabold text-emerald-300 tabular-nums">
-                    ₹1,000
-                  </p>
-                  <p className="text-[11px] text-sky-100 mt-0.5">Dost Ki Job Lagte Hi</p>
-                </div>
-                <div className="bg-white/10 border border-white/20 rounded-xl p-3.5">
-                  <p className="font-display text-xl font-extrabold text-white tabular-nums">
-                    ₹5,000
-                  </p>
-                  <p className="text-[11px] text-sky-100 mt-0.5">Top Referrer of Month</p>
+                  <p className="text-[11px] text-sky-100 mt-0.5">1 refer = 100 points</p>
                 </div>
                 <div className="bg-white/10 border border-white/20 rounded-xl p-3.5">
                   <p className="font-display text-xl font-extrabold text-sky-300 tabular-nums">
-                    1,000 Pts
+                    T-Shirt
                   </p>
-                  <p className="text-[11px] text-sky-100 mt-0.5">Per Verified Hospital</p>
+                  <p className="text-[11px] text-sky-100 mt-0.5">5 refer = T-Shirt</p>
+                </div>
+                <div className="bg-white/10 border border-white/20 rounded-xl p-3.5">
+                  <p className="font-display text-xl font-extrabold text-white tabular-nums">
+                    Rs 500
+                  </p>
+                  <p className="text-[11px] text-sky-100 mt-0.5">10 refer = Rs 500</p>
+                </div>
+                <div className="bg-white/10 border border-white/20 rounded-xl p-3.5">
+                  <p className="font-display text-xl font-extrabold text-emerald-300 tabular-nums">
+                    Rs 1,000
+                  </p>
+                  <p className="text-[11px] text-sky-100 mt-0.5">Dost ki job lagne par</p>
                 </div>
               </div>
 
@@ -655,7 +659,7 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
                       className="inline-flex items-center gap-2 px-6 py-3 bg-amber-400 text-slate-950 text-sm font-extrabold rounded-lg hover:bg-amber-300 shadow-lg cursor-pointer"
                     >
                       <Share2 className="w-4 h-4" />
-                      Login to Get My JN2026 Referral Link
+                      Login to Get My Referral Link
                     </button>
                     <button
                       type="button"
@@ -663,7 +667,7 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
                       className="inline-flex items-center gap-2 px-5 py-3 bg-white/15 border border-white/30 text-white text-sm font-bold rounded-lg hover:bg-white/25 cursor-pointer"
                     >
                       <Building2 className="w-4 h-4" />
-                      Hospital Referrer Login (JH2026)
+                      Hospital Referrer Login
                     </button>
                   </>
                 ) : (
@@ -673,7 +677,7 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
                     className="inline-flex items-center gap-2 px-6 py-3 bg-amber-400 text-slate-950 text-sm font-extrabold rounded-lg hover:bg-amber-300 shadow-lg cursor-pointer"
                   >
                     <Copy className="w-4 h-4" />
-                    Copy My Link ({previewCode})
+                    {previewCode ? `Copy My Link (${previewCode})` : 'Copy My Referral Link'}
                   </button>
                 )}
               </div>
@@ -684,15 +688,16 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
               <div className="rounded-2xl overflow-hidden border-2 border-amber-300/60 shadow-2xl relative aspect-[16/10]">
                 <ResilientImage
                   src={PORTAL_IMAGES.heroDoctorReferral}
-                  alt="Happy senior doctor referring a smiling colleague doctor inside a modern Indian super-specialty hospital"
+                  alt="Doctor referring a colleague doctor on JobsNath"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-900/50 to-transparent p-5">
                   <p className="text-xs font-bold text-amber-300">
-                    Privacy Guarantee: Firebase ID Confidential, Kabhi Out Nahi Hogi
+                    Aapka link sirf aapke naam se chalega.
                   </p>
                   <p className="text-sm font-bold text-white mt-0.5">
-                    Share via Unique Code Only · {buildDisplayReferralLink(previewCode)}
+                    Aapki jaankari kisi ko nahi dikhegi.
+                    {previewCode ? ` · ${buildDisplayReferralLink(previewCode)}` : ''}
                   </p>
                 </div>
               </div>
@@ -732,78 +737,82 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
             <div>
               <p className="text-xs font-bold text-[#0F766E]">
-                Live Referral Dashboard · {previewName}
+                Live Referral Dashboard{previewName ? ` · ${previewName}` : ''}
               </p>
               <h2 className="font-display text-2xl font-extrabold text-slate-900 mt-0.5">
-                My Referral Link, Points & Earnings
+                My Referral Link, Points &amp; Earnings
               </h2>
             </div>
             {user ? (
-              <div className="flex items-center gap-2 font-mono text-xs bg-sky-50 border border-sky-200 px-3.5 py-2 rounded-lg text-[#0B4F8C] font-bold">
-                <ShieldCheck className="w-4 h-4 text-[#0F766E]" />
-                <span>Your Confidential Code: {previewCode}</span>
-              </div>
+              previewCode ? (
+                <div className="flex items-center gap-2 font-mono text-xs bg-sky-50 border border-sky-200 px-3.5 py-2 rounded-lg text-[#0B4F8C] font-bold">
+                  <ShieldCheck className="w-4 h-4 text-[#0F766E]" />
+                  <span>Your Code: {previewCode}</span>
+                </div>
+              ) : null
             ) : (
               <button
                 type="button"
                 onClick={() => onOpenAuthModal('jobseeker')}
                 className="px-4 py-2 bg-[#0B4F8C] text-white text-xs font-bold rounded-lg hover:bg-[#093e6f] cursor-pointer"
               >
-                Sign In to Activate Live Tracking
+                Sign In to Get Your Referral Link
               </button>
             )}
           </div>
 
-          {/* 5 KPI Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            <div className="p-4 rounded-xl bg-sky-50/60 border border-sky-200">
-              <p className="text-xs text-slate-600">Total Referrals</p>
-              <p className="mt-1 font-display text-2xl font-extrabold text-[#0B4F8C] tabular-nums">
-                {stats.totalReferrals}
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                {stats.successfulReferrals} Verified CVs
-              </p>
+          {/* 5 KPI Cards — hidden before login */}
+          {user && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              <div className="p-4 rounded-xl bg-sky-50/60 border border-sky-200">
+                <p className="text-xs text-slate-600">Total Referrals</p>
+                <p className="mt-1 font-display text-2xl font-extrabold text-[#0B4F8C] tabular-nums">
+                  {stats.totalReferrals}
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  {stats.successfulReferrals} Verified CVs
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <p className="text-xs text-slate-600">Total Earnings</p>
+                <p className="mt-1 font-display text-2xl font-extrabold text-emerald-700 tabular-nums">
+                  ₹{stats.totalCashEarningsInr.toLocaleString('en-IN')}
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  {stats.placedReferrals} Placements
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                <p className="text-xs text-slate-600">Total Points</p>
+                <p className="mt-1 font-display text-2xl font-extrabold text-amber-700 tabular-nums">
+                  {stats.availablePoints.toLocaleString('en-IN')}
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Earned: {stats.totalPointsEarned} · Used: {stats.redeemedPoints}
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-xs text-slate-600">Pending Rewards</p>
+                <p className="mt-1 font-display text-2xl font-extrabold text-slate-900 tabular-nums">
+                  ₹{stats.pendingCashInr.toLocaleString('en-IN')}
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">Under Review</p>
+              </div>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-xs text-slate-600">Paid Rewards</p>
+                <p className="mt-1 font-display text-2xl font-extrabold text-[#0F766E] tabular-nums">
+                  ₹{stats.paidCashInr.toLocaleString('en-IN')}
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">Settled by JobsNath</p>
+              </div>
             </div>
-            <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
-              <p className="text-xs text-slate-600">Total Earnings</p>
-              <p className="mt-1 font-display text-2xl font-extrabold text-emerald-700 tabular-nums">
-                ₹{stats.totalCashEarningsInr.toLocaleString('en-IN')}
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                {stats.placedReferrals} Placements
-              </p>
-            </div>
-            <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
-              <p className="text-xs text-slate-600">Total Points</p>
-              <p className="mt-1 font-display text-2xl font-extrabold text-amber-700 tabular-nums">
-                {stats.availablePoints.toLocaleString('en-IN')}
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Earned: {stats.totalPointsEarned} · Used: {stats.redeemedPoints}
-              </p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-xs text-slate-600">Pending Rewards</p>
-              <p className="mt-1 font-display text-2xl font-extrabold text-slate-900 tabular-nums">
-                ₹{stats.pendingCashInr.toLocaleString('en-IN')}
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Under Admin Review</p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-xs text-slate-600">Paid Rewards</p>
-              <p className="mt-1 font-display text-2xl font-extrabold text-[#0F766E] tabular-nums">
-                ₹{stats.paidCashInr.toLocaleString('en-IN')}
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Settled by VCS</p>
-            </div>
-          </div>
+          )}
 
           {/* 1. My Referral Link + 1-Click Share Buttons */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-slate-50 border border-slate-200 rounded-xl p-5">
             <div className="lg:col-span-7 space-y-3">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                1. My Unique Referral Link (Doctor: JN2026 · Hospital: JH2026)
+                1. My Unique Referral Link{previewCode ? ` (${previewCode})` : ''}
               </label>
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <div className="flex-1 flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-3.5 py-2.5">
@@ -902,10 +911,11 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
               )}
               <div className="space-y-1.5 min-w-0">
                 <p className="text-xs font-bold text-[#0F766E]">Auto-Generated Referral QR</p>
-                <p className="font-mono text-sm font-extrabold text-slate-900">{previewCode}</p>
+                {previewCode && (
+                  <p className="font-mono text-sm font-extrabold text-slate-900">{previewCode}</p>
+                )}
                 <p className="text-[11px] text-slate-600 leading-snug">
-                  Scan opens <span className="font-mono">{buildDisplayReferralLink(previewCode)}</span>{' '}
-                  without exposing your Firebase ID.
+                  Aapka link sirf aapke naam se chalega. Aapki jaankari kisi ko nahi dikhegi.
                 </p>
                 <button
                   type="button"
@@ -947,88 +957,90 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
           ))}
         </div>
 
-        {/* Points Redemption Center */}
-        <div className="bg-gradient-to-r from-[#061C3B] via-[#0B4F8C] to-[#0F766E] text-white rounded-2xl p-6 sm:p-8 shadow-md">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-6 space-y-3">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-300">
-                <Gift className="w-4 h-4" />
-                <span>Points Se Reward Redeem Karein</span>
-              </div>
-              <h3 className="font-display text-2xl font-extrabold">
-                Redeem Your {stats.availablePoints.toLocaleString('en-IN')} Available Points
-              </h3>
-              <p className="text-xs sm:text-sm text-sky-100 leading-relaxed">
-                Convert earned referral points anytime into Amazon Vouchers, Mobile Recharge, Direct
-                Cash Transfer (UPI/NEFT), or Free Jobsnath Premium Membership.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                {REWARD_CATALOG.map((item) => (
-                  <button
-                    key={item.option}
-                    type="button"
-                    onClick={() => setSelectedReward(item.option)}
-                    className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
-                      selectedReward === item.option
-                        ? 'bg-amber-400 text-slate-950 border-amber-300'
-                        : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
-                    }`}
-                  >
-                    <p className="text-xs font-extrabold">{item.option}</p>
-                    <p
-                      className={`text-[11px] font-mono mt-0.5 ${
-                        selectedReward === item.option ? 'text-slate-900' : 'text-emerald-200'
+        {/* Points Redemption Center — hidden when points are 0 */}
+        {user && stats.availablePoints > 0 && (
+          <div className="bg-gradient-to-r from-[#061C3B] via-[#0B4F8C] to-[#0F766E] text-white rounded-2xl p-6 sm:p-8 shadow-md">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-6 space-y-3">
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-300">
+                  <Gift className="w-4 h-4" />
+                  <span>Points Se Reward Redeem Karein</span>
+                </div>
+                <h3 className="font-display text-2xl font-extrabold">
+                  Redeem Your {stats.availablePoints.toLocaleString('en-IN')} Available Points
+                </h3>
+                <p className="text-xs sm:text-sm text-sky-100 leading-relaxed">
+                  Convert earned referral points anytime into Amazon Vouchers, Mobile Recharge, Direct
+                  Cash Transfer (UPI/NEFT), or JobsNath Rewards.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                  {REWARD_CATALOG.map((item) => (
+                    <button
+                      key={item.option}
+                      type="button"
+                      onClick={() => setSelectedReward(item.option)}
+                      className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                        selectedReward === item.option
+                          ? 'bg-amber-400 text-slate-950 border-amber-300'
+                          : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
                       }`}
                     >
-                      {item.minPoints} Pts → ₹{item.equivalentInr} Value
-                    </p>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <form
-              onSubmit={handleRedeemPoints}
-              className="lg:col-span-6 bg-white text-slate-900 rounded-xl p-5 sm:p-6 space-y-4"
-            >
-              <h4 className="font-display text-lg font-bold text-slate-900">
-                Claim: {selectedReward}
-              </h4>
-              <p className="text-xs text-slate-600">
-                Selected reward requires{' '}
-                <strong className="font-mono text-[#0B4F8C]">
-                  {REWARD_CATALOG.find((r) => r.option === selectedReward)?.minPoints} Points
-                </strong>
-                . Verified payouts are settled within 24 hours by Vardhman Consultancy Services.
-              </p>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Mobile / UPI Number for Reward Delivery *
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={redeemPhone}
-                  onChange={(e) => setRedeemPhone(e.target.value)}
-                  placeholder="+91 94627 89111"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums"
-                />
-              </div>
-              {redeemNotice && (
-                <div className="p-3 rounded-lg bg-sky-50 border border-sky-200 text-xs font-medium text-[#0B4F8C]">
-                  {redeemNotice}
+                      <p className="text-xs font-extrabold">{item.option}</p>
+                      <p
+                        className={`text-[11px] font-mono mt-0.5 ${
+                          selectedReward === item.option ? 'text-slate-900' : 'text-emerald-200'
+                        }`}
+                      >
+                        {item.minPoints} Pts → ₹{item.equivalentInr} Value
+                      </p>
+                    </button>
+                  ))}
                 </div>
-              )}
-              <button
-                type="submit"
-                disabled={redeemBusy}
-                className="w-full py-2.5 bg-gradient-to-r from-[#0B4F8C] to-[#0F766E] text-white text-sm font-bold rounded-lg hover:opacity-95 disabled:opacity-60 cursor-pointer"
+              </div>
+
+              <form
+                onSubmit={handleRedeemPoints}
+                className="lg:col-span-6 bg-white text-slate-900 rounded-xl p-5 sm:p-6 space-y-4"
               >
-                {redeemBusy ? 'Submitting Request...' : `Redeem ${selectedReward}`}
-              </button>
-            </form>
+                <h4 className="font-display text-lg font-bold text-slate-900">
+                  Claim: {selectedReward}
+                </h4>
+                <p className="text-xs text-slate-600">
+                  Selected reward requires{' '}
+                  <strong className="font-mono text-[#0B4F8C]">
+                    {REWARD_CATALOG.find((r) => r.option === selectedReward)?.minPoints} Points
+                  </strong>
+                  . Verified payouts are settled by JobsNath.
+                </p>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Mobile / UPI Number for Reward Delivery *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={redeemPhone}
+                    onChange={(e) => setRedeemPhone(e.target.value)}
+                    placeholder="Apna mobile number likho"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums"
+                  />
+                </div>
+                {redeemNotice && (
+                  <div className="p-3 rounded-lg bg-sky-50 border border-sky-200 text-xs font-medium text-[#0B4F8C]">
+                    {redeemNotice}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={redeemBusy}
+                  className="w-full py-2.5 bg-gradient-to-r from-[#0B4F8C] to-[#0F766E] text-white text-sm font-bold rounded-lg hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                >
+                  {redeemBusy ? 'Submitting Request...' : `Redeem ${selectedReward}`}
+                </button>
+              </form>
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* 3 Beautiful Referral Posters + QR + Instant PNG Download */}
@@ -1079,10 +1091,10 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
               </div>
               <div className="p-5 space-y-1.5">
                 <h3 className="font-display text-xl font-extrabold text-amber-300">
-                  Refer Karo - ₹1,000 Kamao
+                  Refer Karo - Dost ki job lagne par Rs 1,000 milega
                 </h3>
                 <p className="text-xs text-sky-100 font-semibold">
-                  Apne Dost Doctor Ko Jobsnath.com Pe Refer Karo
+                  Apne Dost Doctor Ko JobsNath Pe Refer Karo
                 </p>
               </div>
             </div>
@@ -1155,7 +1167,7 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
                   Ek Dost Ki Job - Ek Aapka Reward
                 </h3>
                 <p className="text-xs text-emerald-100 font-semibold">
-                  Share Your Referral Link · Pan-India Hospitals & Medical Colleges
+                  Share Your Referral Link · Hospitals &amp; Medical Colleges
                 </p>
               </div>
             </div>
@@ -1276,51 +1288,46 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
         </div>
       </section>
 
-      {/* Leaderboard + Invite Friends Form Grid */}
+      {/* Leaderboard (hidden when empty) + Invite Friends Form Grid */}
       <section className="max-w-[1380px] mx-auto px-4 sm:px-6 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* 3. Referral Leaderboard Top 10 */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 border-t-4 border-t-amber-500 rounded-2xl p-6 space-y-5 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-2.5">
-              <Trophy className="w-6 h-6 text-amber-500" />
-              <div>
-                <p className="text-xs font-bold text-[#0F766E]">3. Referral Leaderboard (Top 10)</p>
-                <h2 className="font-display text-xl font-extrabold text-slate-900">
-                  Top Referrers — {leaderboardFilter}
-                </h2>
+        {/* 3. Referral Leaderboard Top 10 — completely hidden if list is empty */}
+        {filteredLeaderboard.length > 0 && (
+          <div className="lg:col-span-7 bg-white border border-slate-200 border-t-4 border-t-amber-500 rounded-2xl p-6 space-y-5 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-2.5">
+                <Trophy className="w-6 h-6 text-amber-500" />
+                <div>
+                  <p className="text-xs font-bold text-[#0F766E]">3. Referral Leaderboard (Top 10)</p>
+                  <h2 className="font-display text-xl font-extrabold text-slate-900">
+                    Top Referrers — {leaderboardFilter}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="inline-flex gap-1 p-1 bg-slate-100 rounded-lg">
+                {(['Jaipur', 'Rajasthan', 'All India'] as const).map((region) => (
+                  <button
+                    key={region}
+                    type="button"
+                    onClick={() => setLeaderboardFilter(region)}
+                    className={`px-3 py-1.5 text-xs font-bold rounded-md cursor-pointer transition-colors ${
+                      leaderboardFilter === region
+                        ? 'bg-[#0B4F8C] text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {region}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="inline-flex gap-1 p-1 bg-slate-100 rounded-lg">
-              {(['Jaipur', 'Rajasthan', 'All India'] as const).map((region) => (
-                <button
-                  key={region}
-                  type="button"
-                  onClick={() => setLeaderboardFilter(region)}
-                  className={`px-3 py-1.5 text-xs font-bold rounded-md cursor-pointer transition-colors ${
-                    leaderboardFilter === region
-                      ? 'bg-[#0B4F8C] text-white'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {region}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {filteredLeaderboard.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-600 bg-slate-50 rounded-xl">
-              No referrers recorded in {leaderboardFilter} yet — sign in & send your first referral
-              to claim #1 Spot (₹5,000 Monthly Prize)!
-            </div>
-          ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500">
                     <th className="py-2.5 px-3">Rank</th>
-                    <th className="py-2.5 px-3">Referrer & Code</th>
+                    <th className="py-2.5 px-3">Referrer &amp; Code</th>
                     <th className="py-2.5 px-3">City</th>
                     <th className="py-2.5 px-3 text-right">Referrals</th>
                     <th className="py-2.5 px-3 text-right">Earnings</th>
@@ -1370,11 +1377,15 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
                 </tbody>
               </table>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* 5. Invite Friends Form */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 border-t-4 border-t-[#0F766E] rounded-2xl p-6 space-y-5 shadow-xs">
+        {/* Invite Friends Form */}
+        <div
+          className={`${
+            filteredLeaderboard.length > 0 ? 'lg:col-span-5' : 'lg:col-span-6 lg:col-start-4'
+          } bg-white border border-slate-200 border-t-4 border-t-[#0F766E] rounded-2xl p-6 space-y-5 shadow-xs`}
+        >
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
             <UserPlus className="w-6 h-6 text-[#0F766E]" />
             <div>
@@ -1436,7 +1447,7 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
                   required
                   value={friendPhone}
                   onChange={(e) => setFriendPhone(e.target.value)}
-                  placeholder="+91 98290 12345"
+                  placeholder="Apna mobile number likho"
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums"
                 />
               </div>
@@ -1499,7 +1510,7 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
               </h2>
             </div>
             <p className="text-xs text-slate-500">
-              Live Pipeline: Link Clicked → Registered → CV Uploaded → Applied → Placed → Reward Earned
+              Live List: Link Clicked → Registered → CV Uploaded → Applied → Placed → Reward Earned
             </p>
           </div>
 
@@ -1507,7 +1518,7 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
             <div className="p-10 text-center space-y-2">
               <Users className="w-8 h-8 text-slate-400 mx-auto" />
               <p className="text-sm font-semibold text-slate-900">
-                {user ? 'No Referrals Tracked Yet' : 'Sign In to View Your Live Referral History'}
+                {user ? 'No Referrals Tracked Yet' : 'Sign In to View Your Referral History'}
               </p>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
                 Invite a doctor or hospital using the form above or share your referral poster to
@@ -1590,22 +1601,21 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
             <li className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
               <span>
-                <strong>Without CV No Submit Rule:</strong> Doctor ko full form (25% min) aur
-                mandatory CV Upload karna zaroori hai tabhi referral Points unlock honge.
+                <strong>Without CV No Submit Rule:</strong> Dost ka naam, number aur CV aane par
+                points milenge.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
               <span>
                 <strong>No Self / Fake Referral:</strong> Apna link khud use karna ya fake entries
-                daalna Firestore security rules aur Admin audit dwara block kiya jata hai.
+                daalna allow nahi hai. Duplicate entries reject hongi.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
               <span>
-                <strong>Firebase ID Confidentiality:</strong> Aapka referral link sirf aapke unique
-                JN2026/JH2026 number se chalta hai — Firebase ID kabhi public nahi hoti.
+                Aapka link sirf aapke naam se chalega. Aapki jaankari kisi ko nahi dikhegi.
               </span>
             </li>
           </ul>
@@ -1615,15 +1625,14 @@ export const ReferralView: React.FC<ReferralViewProps> = ({
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-[#0F766E]">
               <Building2 className="w-4 h-4" />
-              <span>7. Employer Hospital-to-Hospital Referral</span>
+              <span>Employer Hospital-to-Hospital Referral</span>
             </div>
             <h3 className="font-display text-xl font-extrabold text-slate-900">
               Hospital Dusre Hospital Ko Refer Kare = 1,000 Points
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Every verified Hospital, Nursing Home, or Medical College receives its own{' '}
-              <span className="font-mono font-bold text-[#0F766E]">JH2026-XXXX</span> link. Share it
-              with sister hospitals, medical directors, or HR teams — earn{' '}
+              Every verified Hospital, Nursing Home, or Medical College gets its own referral link.
+              Share it with other hospitals, medical directors, or HR teams — earn{' '}
               <strong>1,000 Points</strong> on each verified hospital onboarding!
             </p>
           </div>

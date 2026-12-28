@@ -30,9 +30,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectLocation }) 
           <div className="space-y-4">
             <BrandLogo variant="vardhman" size="footer" />
             <p className="text-sm text-slate-300 leading-relaxed">
-              Dedicated Pan-India Doctors & Hospital Staffing Portal powered by Vardhman
-              Consultancy Services since 2012. Serving hospitals, nursing homes, and NMC medical
-              colleges across 28 states.
+              Rajasthan ke hospitalo ke liye doctor, aur doctoro ke liye Rajasthan me job.
+              JobsNath helps doctors, hospitals, nursing homes, and medical colleges connect directly.
             </p>
           </div>
 
@@ -133,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectLocation }) 
 
           <div>
             <h3 className="font-display text-sm font-bold text-white mb-4">
-              Headquarters & Desk
+              Hamara Pata
             </h3>
             <ul className="space-y-3 text-sm text-slate-300">
               <li className="flex items-start gap-2.5">
@@ -185,45 +184,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectLocation }) 
           </div>
         </div>
 
-        {/* Highlighted Official & Sister Websites Banner */}
-        <div className="mt-10 rounded-xl bg-white/5 border border-white/15 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <p className="font-display text-sm font-bold text-white">
-              Vardhman Consultancy Services — Official Portal Network
-            </p>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Visit our corporate recruitment hub and general Pan-India career portal:
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="https://www.vardhmanconsultancy.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0B4F8C] hover:bg-[#0D62AF] text-white text-xs font-semibold border border-sky-400/30 transition-colors"
-            >
-              <Globe className="w-3.5 h-3.5 text-amber-300" />
-              <span>www.vardhmanconsultancy.com</span>
-              <ExternalLink className="w-3 h-3 opacity-80" />
-            </a>
-            <a
-              href="https://www.JobsNia.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#118D83] text-white text-xs font-semibold border border-emerald-400/30 transition-colors"
-            >
-              <Globe className="w-3.5 h-3.5 text-emerald-200" />
-              <span>www.JobsNia.com</span>
-              <ExternalLink className="w-3 h-3 opacity-80" />
-            </a>
-          </div>
-        </div>
-
         <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p className="text-slate-300 font-medium">
-            Copyright 2026. JobsNath.com Vardhman Consultancy Services. All rights reserved.
+            Copyright 2026 JobsNath. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => go('privacy-policy')}
@@ -232,7 +197,23 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectLocation }) 
               Privacy Policy
             </button>
             <span aria-hidden="true">·</span>
-            <span>Pan-India Doctors, RMO, Specialist & Hospital Recruitment</span>
+            <a
+              href="https://www.vardhmanconsultancy.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-400 hover:text-white underline-offset-2 hover:underline"
+            >
+              vardhmanconsultancy.com
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://www.JobsNia.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-400 hover:text-white underline-offset-2 hover:underline"
+            >
+              JobsNia.com
+            </a>
           </div>
         </div>
       </div>

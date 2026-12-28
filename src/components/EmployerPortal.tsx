@@ -7,6 +7,7 @@ import {
   Gift,
   LogIn,
   LogOut,
+  MessageCircle,
   MessageSquare,
   Pencil,
   Plus,
@@ -23,6 +24,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import {
+  COMPANY_INFO,
   INDIAN_MEDICAL_HUBS,
   MEDICAL_QUALIFICATIONS,
   MEDICAL_SPECIALTIES,
@@ -388,7 +390,7 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
       setStatusMsg(
         ecoJobRes.synced
           ? 'Doctor vacancy published live to JobsNath.com AND synced immediately to Resume Godam, CRM & JobsNia.com!'
-          : 'Doctor vacancy published live to JobsNath.com Pan-India Job Board.'
+          : 'Doctor vacancy published live to JobsNath.'
       );
       await onRefreshData();
       setTab('jobs');
@@ -530,14 +532,13 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-6 mb-8">
         <div>
           <p className="text-xs font-semibold text-[#0B4F8C] mb-1">
-            Hospitals & Medical Colleges · JobsNath.com
+            Hospitals &amp; Medical Colleges · JobsNath
           </p>
           <h1 className="font-display text-3xl font-bold text-slate-900 tracking-tight">
-            Employer Registration & Hospital Dashboard
+            Hospital ke Liye Doctor Hire Karo — Jobs Post Karo
           </h1>
           <p className="mt-2 text-sm text-slate-600 max-w-2xl">
-            Register your hospital or medical college, post specialist doctor vacancies, inspect
-            NMC-verified resumes, and manage your interview pipeline.
+            Apna hospital register karo, doctor vacancy post karo, aur checked doctor profiles dekho.
           </p>
         </div>
 
@@ -575,57 +576,80 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
       </div>
 
       {!user ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-8 space-y-4">
-            <h2 className="font-display text-2xl font-bold text-slate-900">
-              Partner With India's Dedicated Doctor Recruitment Network
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              From 50-bed regional hospitals to 1,000-bed NABH super-specialty institutions and NMC
-              medical colleges, sign in with your official Google account to post openings and
-              review pre-vetted specialist resumes.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                <p className="font-display text-lg font-bold text-slate-900 tabular-nums">450+</p>
-                <p className="text-xs text-slate-600">Partner Hospitals & Medical Colleges</p>
-              </div>
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                <p className="font-display text-lg font-bold text-slate-900 tabular-nums">100%</p>
-                <p className="text-xs text-slate-600">Resume-Attached Applications Only</p>
-              </div>
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                <p className="font-display text-lg font-bold text-slate-900 tabular-nums">Since 2012</p>
-                <p className="text-xs text-slate-600">Vardhman Consultancy Expertise</p>
-              </div>
+        <div className="space-y-4">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-slate-900">
+                Hospital hiring ke liye seedhe baat karni hai?
+              </p>
+              <p className="text-xs text-slate-600">
+                Login se pehle hi apni doctor requirement WhatsApp par bhej sakte ho.
+              </p>
             </div>
-            <div className="pt-4 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenAuthModal('employer')}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#0B4F8C] text-white text-sm font-semibold rounded-lg hover:bg-[#093e6f] transition-colors cursor-pointer"
-              >
-                <LogIn className="w-4 h-4" />
-                Sign In as Employer (Phone / Password / OTP)
-              </button>
-              <button
-                type="button"
-                onClick={onSignIn}
-                className="px-5 py-3 border border-slate-300 bg-white text-slate-800 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                Continue with Google
-              </button>
-            </div>
+            <a
+              href={`https://wa.me/91${COMPANY_INFO.mobileRaw}?text=${encodeURIComponent(
+                'Namaste JobsNath, mujhe hospital ke liye doctor hire karna hai.'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-bold rounded-lg whitespace-nowrap shrink-0 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp par baat karo
+            </a>
           </div>
-          <div className="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-3">
-            <Building2 className="w-6 h-6 text-[#0B4F8C]" />
-            <h3 className="font-display text-base font-bold text-slate-900">
-              Need Turnkey Staffing Support?
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Our Jaipur healthcare recruitment desk handles confidential HOD searches and bulk
-              medical college faculty hiring. Call +91 9462789111 directly for immediate mandates.
-            </p>
+
+          <div className="bg-white border border-slate-200 rounded-xl p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8 space-y-4">
+              <h2 className="font-display text-2xl font-bold text-slate-900">
+                Rajasthan ke Hospitalo ke Liye Doctor Hiring
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Rajasthan ke hospitalo ke liye doctor, aur doctoro ke liye Rajasthan me job. Sign in
+                to post vacancies and review checked doctor resumes.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                  <p className="font-display text-lg font-bold text-slate-900">Hospitals &amp; Clinics</p>
+                  <p className="text-xs text-slate-600">Direct Doctor Hiring</p>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                  <p className="font-display text-lg font-bold text-slate-900">With CV</p>
+                  <p className="text-xs text-slate-600">Doctor Applications With Resume</p>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                  <p className="font-display text-lg font-bold text-slate-900 tabular-nums">Since 2012</p>
+                  <p className="text-xs text-slate-600">Jaipur, Rajasthan</p>
+                </div>
+              </div>
+              <div className="pt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuthModal('employer')}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#0B4F8C] text-white text-sm font-semibold rounded-lg hover:bg-[#093e6f] transition-colors cursor-pointer"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Sign In as Employer (Phone / Password / OTP)
+                </button>
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  className="px-5 py-3 border border-slate-300 bg-white text-slate-800 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  Continue with Google
+                </button>
+              </div>
+            </div>
+            <div className="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-3">
+              <Building2 className="w-6 h-6 text-[#0B4F8C]" />
+              <h3 className="font-display text-base font-bold text-slate-900">
+                Need Doctor Hiring Support?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Our Jaipur, Rajasthan team helps with specialist doctor and medical college faculty
+                hiring. Call {COMPANY_INFO.mobile} directly for urgent jobs.
+              </p>
+            </div>
           </div>
         </div>
       ) : (
@@ -665,7 +689,7 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
                 tab === 'applicants' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Applicant Pipeline ({employerApplications.length})
+              Applicant List ({employerApplications.length})
             </button>
             <button
               type="button"
@@ -848,7 +872,7 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98290 00000"
+                    placeholder="Apna mobile number likho"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums"
                   />
                 </div>
@@ -1163,7 +1187,7 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
             </div>
           )}
 
-          {/* Tab: Applicant Pipeline */}
+          {/* Tab: Applicant List */}
           {tab === 'applicants' && (
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
               {employerApplications.length === 0 ? (
@@ -1238,7 +1262,7 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
               {employerRequirements.length === 0 ? (
                 <div className="p-10 text-center">
                   <p className="text-sm text-slate-600">
-                    No staffing requirement mandates submitted from this account yet.
+                    No hiring requirements submitted from this account yet.
                   </p>
                 </div>
               ) : (

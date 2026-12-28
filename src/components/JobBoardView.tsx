@@ -750,7 +750,7 @@ export const JobBoardView: React.FC<JobBoardViewProps> = ({
             <p className="text-xs font-bold text-amber-300 mb-1">
               {activeLocationInfo
                 ? `${activeLocationInfo.name} (${activeLocationInfo.state}) · ${activeLocationInfo.tag}`
-                : 'Pan-India Medical Openings · www.JobsNath.com'}
+                : 'Doctor & Hospital Jobs · JobsNath'}
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
               {cityFilter && cityFilter !== 'All' && cityFilter !== 'All India'
@@ -1047,7 +1047,7 @@ export const JobBoardView: React.FC<JobBoardViewProps> = ({
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   <option value="all">All Dates</option>
-                  <option value="active">Active Mandates Only</option>
+                  <option value="active">Active Jobs Only</option>
                   <option value="last7">Posted in Last 7 Days</option>
                   <option value="last30">Posted in Last 30 Days</option>
                 </select>
@@ -1840,7 +1840,7 @@ export const JobBoardView: React.FC<JobBoardViewProps> = ({
                     type="tel"
                     value={directPhone}
                     onChange={(e) => setDirectPhone(e.target.value)}
-                    placeholder="Mobile / WhatsApp Number *"
+                    placeholder="Apna mobile number likho *"
                     className="px-3 py-2 text-sm border border-slate-300 rounded-lg tabular-nums"
                   />
                   <input

@@ -264,7 +264,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </h2>
         <p className="mt-1 text-xs text-slate-600">
           {view === 'login'
-            ? 'Access your JobsNath.com dashboard, resume, and hospital pipeline.'
+            ? 'Access your JobsNath dashboard, resume, and applications.'
             : 'Verify your registered mobile number with OTP or request an email reset link.'}
         </p>
 
@@ -293,7 +293,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   required
                   value={phoneOrEmail}
                   onChange={(e) => setPhoneOrEmail(e.target.value)}
-                  placeholder="+91 94627 89111 or email@hospital.in"
+                  placeholder="Apna mobile number likho or email"
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B4F8C]"
                 />
               </div>
@@ -393,7 +393,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 required
                 value={resetPhone}
                 onChange={(e) => setResetPhone(e.target.value)}
-                placeholder="+91 94627 89111"
+                placeholder="Apna mobile number likho"
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums"
               />
               <button

@@ -816,7 +816,7 @@ export const EcosystemInterconnectPanel: React.FC<EcosystemInterconnectPanelProp
                   <tr key={`req_${req.id}`} className="hover:bg-slate-50">
                     <td className="py-3 px-4">
                       <span className="px-2 py-0.5 rounded bg-sky-100 text-[#0B4F8C] font-bold">
-                        JobsNath Mandate
+                        JobsNath Job
                       </span>
                     </td>
                     <td className="py-3 px-4">

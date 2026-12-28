@@ -11,12 +11,14 @@ import {
   LogIn,
   LogOut,
   MapPin,
+  MessageCircle,
   MessageSquare,
   Printer,
   ShieldAlert,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
+import { COMPANY_INFO } from '../data/catalog';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { syncCandidateResumeToEcosystem } from '../lib/ecosystemSync';
@@ -345,15 +347,13 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-6 mb-8 no-print">
         <div>
           <p className="text-xs font-semibold text-[#0B4F8C] mb-1">
-            Personal Candidate Dashboard · JobsNath.com
+            Doctor Dashboard · JobsNath
           </p>
           <h1 className="font-display text-3xl font-bold text-slate-900 tracking-tight">
-            Doctor Dashboard & Complete Application Form
+            Doctor Profile Banao — Direct Hospital Job Pao
           </h1>
           <p className="mt-2 text-sm text-slate-600 max-w-2xl">
-            Complete at least 25% of your application form (Academic, Degrees/Diplomas, Family,
-            Address, Current/Previous Employers, CTC, Notice Period, Hobbies) and attach your
-            resume to save your profile.
+            Bas naam, number aur CV de do, baaki baad me. Family, Hobbies, aur Address optional hai.
           </p>
         </div>
 
@@ -365,8 +365,8 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
               </p>
               <p className="text-xs text-slate-500 font-mono tabular-nums">
                 {candidateProfile?.hasResume
-                  ? `Profile ${savedPercent}% Complete · Resume Saved`
-                  : 'Complete 25%+ Form & Attach Resume'}
+                  ? `Profile ${savedPercent}% Complete · CV Saved`
+                  : 'Bas naam, number aur CV de do, baaki baad me.'}
               </p>
             </div>
             <button
@@ -391,65 +391,88 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
       </div>
 
       {!user ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <h2 className="font-display text-2xl font-bold text-slate-900">
-              Sign In to Your Personal Doctor Dashboard
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Save your complete Naukri-style clinical profile, portrait photograph, academic
-              degrees/diplomas, employment history, and resume to your private dashboard—and return
-              anytime to reach 100% completion.
-            </p>
-            <ul className="space-y-2.5 text-sm text-slate-700 pt-2">
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0" />
-                <span>Add or update your Doctor Photograph & Family/Address details anytime</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0" />
-                <span>Track Current/Previous Employers, Current & Expected CTC, Notice Period</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0" />
-                <span>Minimum 25% application completion + Resume Upload required to submit</span>
-              </li>
-            </ul>
-            <div className="pt-4 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenAuthModal('jobseeker')}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#0B4F8C] text-white text-sm font-semibold rounded-lg hover:bg-[#093e6f] transition-colors cursor-pointer"
-              >
-                <LogIn className="w-4 h-4" />
-                Sign In with Phone / Password / OTP
-              </button>
-              <button
-                type="button"
-                onClick={onSignIn}
-                className="px-5 py-3 border border-slate-300 bg-white text-slate-800 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                Continue with Google
-              </button>
+        <div className="space-y-4">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-slate-900">
+                Login se pehle direct baat karni hai?
+              </p>
+              <p className="text-xs text-slate-600">
+                Apna naam, speciality aur CV seedhe WhatsApp par bhej sakte ho.
+              </p>
             </div>
+            <a
+              href={`https://wa.me/91${COMPANY_INFO.mobileRaw}?text=${encodeURIComponent(
+                'Namaste JobsNath, mujhe doctor job ke baare me baat karni hai.'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-bold rounded-lg whitespace-nowrap shrink-0 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp par baat karo
+            </a>
           </div>
 
-          <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <ShieldAlert className="w-5 h-5 text-amber-700" />
-              25% Completion & Mandatory Resume Gate
+          <div className="bg-white border border-slate-200 rounded-xl p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <h2 className="font-display text-2xl font-bold text-slate-900">
+                Sign In to Your Doctor Profile
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Save your Doctor Profile, photo, degrees, experience, and CV in one place — aur
+                kabhi bhi update karo.
+              </p>
+              <ul className="space-y-2.5 text-sm text-slate-700 pt-2">
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0" />
+                  <span>Add or update your Doctor Photo, Family &amp; Address anytime (optional)</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0" />
+                  <span>Track Current/Previous Employers, Current &amp; Expected CTC, Notice Period</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0" />
+                  <span>Bas naam, number aur CV de do, baaki baad me.</span>
+                </li>
+              </ul>
+              <div className="pt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuthModal('jobseeker')}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#0B4F8C] text-white text-sm font-semibold rounded-lg hover:bg-[#093e6f] transition-colors cursor-pointer"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Sign In with Phone / Password / OTP
+                </button>
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  className="px-5 py-3 border border-slate-300 bg-white text-slate-800 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  Continue with Google
+                </button>
+              </div>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Every candidate must fill at least 25% of the application form and upload or build a
-              valid Clinical Resume before registration can be submitted.
-            </p>
-            <button
-              type="button"
-              onClick={() => onNavigate('resume-builder')}
-              className="text-xs font-semibold text-[#0B4F8C] hover:underline cursor-pointer"
-            >
-              Preview Application Form & Resume Builder →
-            </button>
+
+            <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <ShieldAlert className="w-5 h-5 text-amber-700" />
+                Simple Doctor Profile
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Bas naam, number aur CV de do, baaki baad me. Only Name, Mobile Number, Speciality,
+                and CV are required.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('resume-builder')}
+                className="text-xs font-semibold text-[#0B4F8C] hover:underline cursor-pointer"
+              >
+                Open Doctor Profile &amp; Resume Builder →
+              </button>
+            </div>
           </div>
         </div>
       ) : (
@@ -710,7 +733,7 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
 
                         <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                           <span className="text-xs text-slate-500">
-                            {job.publishedDateFormatted || job.publishedDate || 'Active Mandate'}
+                            {job.publishedDateFormatted || job.publishedDate || 'Open Job'}
                           </span>
                           <button
                             type="button"
@@ -748,8 +771,8 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
                   </h3>
                   <p className="mt-1 text-sm text-slate-600 max-w-md mx-auto">
                     {candidateProfile?.hasResume
-                      ? 'Your resume and application form are saved. Explore live specialist openings across India and apply in one click.'
-                      : 'Complete at least 25% of your application form and attach your resume to unlock 1-click applications.'}
+                      ? 'Your CV and Doctor Profile are saved. Explore live doctor jobs and apply in one click.'
+                      : 'Bas naam, number aur CV de do, baaki baad me.'}
                   </p>
                   <button
                     type="button"
@@ -758,7 +781,7 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
                     }
                     className="mt-5 px-5 py-2.5 bg-[#0B4F8C] text-white text-sm font-semibold rounded-lg hover:bg-[#093e6f] cursor-pointer"
                   >
-                    {candidateProfile?.hasResume ? 'Explore Doctor Jobs' : 'Complete Application Form'}
+                    {candidateProfile?.hasResume ? 'Explore Doctor Jobs' : 'Complete Doctor Profile'}
                   </button>
                 </div>
               ) : (
@@ -766,11 +789,11 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                        <th className="py-3.5 px-4">Role & Hospital</th>
+                        <th className="py-3.5 px-4">Role &amp; Hospital</th>
                         <th className="py-3.5 px-4">Specialty</th>
                         <th className="py-3.5 px-4 text-right">Match</th>
                         <th className="py-3.5 px-4">Resume Attached</th>
-                        <th className="py-3.5 px-4">Hiring Pipeline Progress</th>
+                        <th className="py-3.5 px-4">Application List</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 text-sm">

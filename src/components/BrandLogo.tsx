@@ -19,7 +19,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <div className="inline-flex items-center bg-white rounded-xl p-2.5 border border-slate-200/90 shadow-xs shrink-0">
         <img
           src={VARDHMAN_LOGO_SRC}
-          alt="VCS — Vardhman Consultancy Services, India's Leading Executive Search Firm"
+          alt="VCS — Vardhman Consultancy Services"
           className="h-24 sm:h-28 w-auto object-contain rounded-lg"
           loading="lazy"
         />

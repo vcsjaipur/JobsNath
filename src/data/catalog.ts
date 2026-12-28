@@ -17,7 +17,7 @@ export const COMPANY_INFO = {
   domain: 'www.JobsNath.com',
   parentCompany: 'Vardhman Consultancy Services',
   establishedYear: 2012,
-  punchLine: 'Vardhman Consultancy Services · Since 2012 — Pan-India Doctors & Hospital Recruitment',
+  punchLine: 'Rajasthan ke hospitalo ke liye doctor, aur doctoro ke liye Rajasthan me job.',
   mobile: '+91 9462789111',
   mobileRaw: '9462789111',
   email: 'info@vardhmanconsultancy.com',
@@ -39,7 +39,7 @@ export const TOP_CITIES = [
   { name: 'Mumbai', state: 'Maharashtra', tag: 'Oncology, Cardiac & Transplant' },
   { name: 'Bangalore', state: 'Karnataka', tag: 'Robotic Surgery & Biotech Hubs' },
   { name: 'Ahmedabad', state: 'Gujarat', tag: 'Imaging, Nephro & Cardiac Institutes' },
-  { name: 'All India', state: 'India', tag: '28 States & 8 Union Territories' },
+  { name: 'All India', state: 'India', tag: 'Doctors & Hospital Jobs' },
 ] as const;
 
 export const STATE_DISTRICT_DIRECTORY = [
@@ -163,7 +163,7 @@ export const CORE_HIRING_SERVICES = [
   },
   {
     title: 'Hospitals Staffing',
-    summary: 'Turnkey multi-specialty hospital staffing from Medical Superintendent to ward teams.',
+    summary: 'Complete multi-specialty doctor hiring from Medical Superintendent to ward teams.',
     targetFilter: 'All',
   },
   {
@@ -221,7 +221,7 @@ export const RECRUITMENT_SERVICES: RecruitmentServiceItem[] = [
   },
   {
     index: '03',
-    title: 'Turnkey Hospitals Staffing & Commissioning',
+    title: 'Doctor Hiring for New Hospitals',
     audience: 'New 100–500 Bed Hospital Launches Across India',
     summary:
       'Complete clinical staffing blueprint for greenfield hospital launches—from Medical Superintendent and HODs down to 24x7 ICU Registrars and RMOs.',
@@ -278,7 +278,7 @@ export const RECRUITMENT_SERVICES: RecruitmentServiceItem[] = [
     summary:
       'Flexible visiting super-specialists and short-term locum coverage for sabbatical gaps, high-volume surgical camps, and spoke-hub OPD clinics.',
     deliverables: [
-      'Pre-vetted visiting consultant calendar',
+      'Checked visiting consultant calendar',
       'Per-case or per-day engagement terms',
       'Zero administrative overhead',
     ],
@@ -971,37 +971,37 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
 export const PORTAL_FAQS = [
   {
     q: 'Do doctors need to log in before browsing jobs or applying?',
-    a: 'No login is required to browse Pan-India doctor vacancies, filter by city or specialty, or submit a Direct Instant Application with your CV. Doctors who also want NMC verification badges, match-score tracking, and application pipeline history can sign in anytime with Google.',
+    a: 'No login is required to browse doctor jobs, filter by city or specialty, or apply with your CV. Doctors who want NMC verification badges, match-score tracking, and application list history can sign in anytime with Google.',
   },
   {
-    q: 'Why is a Resume required to register or submit on JobsNath.com?',
-    a: 'Partner hospitals and medical colleges rely on Vardhman Consultancy Services (Since 2012) for verified clinical profiles. Requiring a structured Clinical CV or uploaded PDF/DOCX ensures Medical Directors review complete qualifications, NMC registration, and procedural experience on every submission.',
+    q: 'Why is a Resume required to register or submit on JobsNath?',
+    a: 'Partner hospitals and medical colleges review complete qualifications, NMC registration, and experience on every application.',
   },
   {
-    q: 'Which cities and states are covered for Doctors Recruitment?',
-    a: 'JobsNath.com covers all 28 states and 8 UTs across India—including dedicated regional desks for Jaipur, Ajmer, Kota, Udaipur, Jodhpur, Bhilwara, Alwar (All Rajasthan), Delhi, Gurgaon, Mumbai, Bangalore, Ahmedabad, Hyderabad, Chennai, Pune, and Lucknow.',
+    q: 'Which cities are covered for Doctors Recruitment?',
+    a: 'JobsNath covers Jaipur, Ajmer, Kota, Udaipur, Jodhpur, Bhilwara, Alwar (Rajasthan), and major medical hubs including Delhi, Gurgaon, Mumbai, Bangalore, Ahmedabad, Hyderabad, Chennai, Pune, and Lucknow.',
   },
   {
-    q: 'What types of hospitals and staffing mandates do you handle?',
-    a: 'We handle Consultants Hiring, RMO Hiring (MBBS), Turnkey Hospitals Staffing, DM/MCh Specialist Doctors Hiring, NMC-Compliant Medical Colleges Hiring, and Nursing Home Hiring across India.',
+    q: 'What types of hospitals and jobs do you handle?',
+    a: 'We handle Consultants Hiring, RMO Hiring (MBBS), Doctor Hiring for Hospitals, DM/MCh Specialist Doctors Hiring, Medical Colleges Hiring, and Nursing Home Hiring.',
   },
   {
-    q: 'How can a hospital post urgent doctor vacancies or contact Vardhman Consultancy?',
-    a: 'Hospitals can register directly via Employer Registration to manage their Hiring Dashboard, use Submit Requirements for urgent 7-day mandates, or call our Jaipur desk directly at +91 9462789111 / info@vardhmanconsultancy.com.',
+    q: 'How can a hospital post urgent doctor jobs or contact JobsNath?',
+    a: 'Hospitals can register directly via Employer Registration to manage their Hiring Dashboard, use Submit Requirements for urgent jobs, or contact us directly.',
   },
 ] as const;
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
     id: 'tier2-tier3-compensation-2026',
-    title: 'Why Super-Specialists Are Choosing Tier-2 Medical Hubs Over Saturated Metros in 2026',
+    title: 'Cardiologist aur Specialist ki Salary Jaipur aur Tier-2 Cities me Kitni Hai',
     category: 'Compensation & Trends',
     publishedDate: 'November 2026',
     readTime: '5 min read',
-    author: 'Vardhman Medical Research Desk',
-    authorRole: 'Jaipur Healthcare Advisory',
+    author: 'JobsNath Team',
+    authorRole: 'JobsNath',
     summary:
-      'Analysis of 1,400+ specialist placements across Jaipur, Ajmer, Kota, Udaipur, Jodhpur, Indore, and Surat reveals 28–40% higher net savings and faster HOD pathways.',
+      'Specialist doctors across Jaipur, Ajmer, Kota, Udaipur, Jodhpur, Indore, and Surat are seeing strong savings and faster HOD pathways compared to crowded metro cities.',
     imageUrl: PORTAL_IMAGES.hospitalCampus,
     sections: [
       {
@@ -1016,12 +1016,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   },
   {
     id: 'nmc-faculty-eligibility-checklist',
-    title: 'NMC Medical College Faculty Norms: Complete Eligibility Guide for MD/MS Doctors',
+    title: 'MD/MS Doctor Medical College Faculty Kaise Bane — NMC Rules Guide',
     category: 'Medical Education',
     publishedDate: 'October 2026',
     readTime: '6 min read',
-    author: 'Dr. Arvind K. Mehta',
-    authorRole: 'Academic Staffing Advisor, JobsNath',
+    author: 'JobsNath Team',
+    authorRole: 'JobsNath',
     summary:
       'Essential breakdown of teaching experience, indexed publication rules, and Senior Residency requirements for Assistant, Associate, and Professor postings.',
     imageUrl: PORTAL_IMAGES.serviceCollege,
@@ -1031,19 +1031,19 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         body: 'Before appearing for an NMC inspection or medical university interview, ensure your Senior Residency completion certificate, state medical council renewal, and first/corresponding author publications in PubMed, Medline, or Scopus journals are cleanly compiled.',
       },
       {
-        heading: 'How JobsNath Pre-Screens Faculty Profiles',
-        body: 'Vardhman Consultancy Services verifies NMC registration numbers, teaching tenure letters, and publication metadata upfront so medical colleges receive zero inspection-day surprises.',
+        heading: 'How JobsNath Checks Faculty Profiles',
+        body: 'JobsNath verifies NMC registration numbers, teaching tenure letters, and publication metadata upfront so medical colleges receive zero inspection-day surprises.',
       },
     ],
   },
   {
     id: 'clinical-cv-mistakes-to-avoid',
-    title: '5 Things Hospital Medical Directors Look For in a Specialist Doctor CV',
+    title: 'Hospital Medical Director Doctor CV me Kya Dekhte Hain (5 Tips)',
     category: 'Career Guidance',
     publishedDate: 'September 2026',
     readTime: '4 min read',
-    author: 'Vardhman Recruitment Team',
-    authorRole: 'Vardhman Consultancy Services',
+    author: 'JobsNath Team',
+    authorRole: 'JobsNath',
     summary:
       'Why procedural case logs, ICU bed ratios, and valid NMC registration matter more than generic academic summaries when applying to NABH hospitals.',
     imageUrl: PORTAL_IMAGES.serviceSpecialist,
@@ -1053,26 +1053,26 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         body: 'Hospital Medical Directors review dozens of CVs weekly. Listing quantified clinical exposure—such as independent PTCAs performed, robotic joint volume, or NICU ventilator management—immediately sets your profile apart.',
       },
       {
-        heading: 'Use the Built-In JobsNath Clinical Resume Builder',
-        body: 'Our structured Doctor Resume Builder captures NMC Registration ID, degrees, clinical competencies, and publications in a single hospital-ready PDF format.',
+        heading: 'Use the Built-In JobsNath Doctor Profile Builder',
+        body: 'Our structured Doctor Profile Builder captures NMC Registration ID, degrees, clinical competencies, and publications in a single hospital-ready PDF format.',
       },
     ],
   },
   {
     id: 'nabh-doctor-retention-blueprint',
-    title: 'Reducing Consultant Attrition: How Top Indian Hospitals Retain Critical Care Teams',
+    title: 'Hospital me Critical Care aur ICU Doctors ko Kaise Roke Rakhein',
     category: 'Hospital Staffing',
     publishedDate: 'August 2026',
     readTime: '5 min read',
-    author: 'Neha Sharma',
-    authorRole: 'Director of Hospital Partnerships, Jaipur',
+    author: 'JobsNath Team',
+    authorRole: 'JobsNath',
     summary:
-      'Data-backed retention strategies covering duty-hour predictability, registrar support ratios, and transparent credentialing.',
+      'Retention strategies covering duty-hour predictability, registrar support ratios, and transparent credentialing.',
     imageUrl: PORTAL_IMAGES.heroDoctors,
     sections: [
       {
         heading: 'Support Infrastructure Matters as Much as Package',
-        body: 'Intensivists and emergency consultants rarely leave purely over base pay; burnout from understaffed night shifts and missing nursing ratios drives 62% of early exits. Balanced registrar teams double retention.',
+        body: 'Intensivists and emergency consultants rarely leave purely over base pay; burnout from understaffed night shifts and missing nursing ratios drives early exits. Balanced registrar teams help retain doctors longer.',
       },
     ],
   },

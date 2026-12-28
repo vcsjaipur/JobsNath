@@ -620,9 +620,9 @@ export async function renderReferralPosterPng(params: {
           bgMid: '#0B4F8C',
           bgEnd: '#0F766E',
           badge: 'JOBSNATH REFER & EARN PROGRAM',
-          headline: 'Refer Karo - ₹1,000 Kamao',
-          sub: 'Apne Dost Doctor Ko Jobsnath.com Pe Refer Karo',
-          highlight: '100 Pts on CV Upload · ₹1,000 Cash on Placement',
+          headline: 'Refer Karo - Dost ki job lagne par Rs 1,000 milega',
+          sub: 'Apne Dost Doctor Ko JobsNath Pe Refer Karo',
+          highlight: '1 refer = 100 pts (Rs 50) · 5 refer = T-Shirt · 10 refer = Rs 500',
           imgSrc: PORTAL_IMAGES.heroDoctorReferral,
         }
       : params.variant === 'poster2'
@@ -630,20 +630,20 @@ export async function renderReferralPosterPng(params: {
             bgStart: '#064E3B',
             bgMid: '#0F766E',
             bgEnd: '#0B4F8C',
-            badge: 'DOST KO JOB DILAO · PAN-INDIA HOSPITALS',
+            badge: 'DOST KO JOB DILAO · JOBSNATH',
             headline: 'Ek Dost Ki Job - Ek Aapka Reward',
-            sub: 'Share Your Referral Link · Built for Indian Doctors & Hospitals',
-            highlight: 'MBBS, MD, MS, DM, MCh, DNB & RMO Openings Across 28 States',
+            sub: 'Share Your Referral Link · Doctors & Hospitals',
+            highlight: '1 refer = 100 pts = Rs 50 · Dost ki job lagne par = Rs 1,000',
             imgSrc: PORTAL_IMAGES.posterDoctorsSmile,
           }
         : {
             bgStart: '#171238',
             bgMid: '#0B4F8C',
             bgEnd: '#B45309',
-            badge: 'MONTHLY CHAMPION RECOGNITION',
-            headline: 'Top Referrer of Month - ₹5,000 Jeeto',
-            sub: 'Certificate + Jobsnath Top Referrer Badge + Gift Hamper',
-            highlight: '5 Referrals = Jobsnath T-Shirt · 10 Referrals = ₹500 Bonus',
+            badge: 'JOBSNATH REWARDS',
+            headline: 'Refer Karo - Earn Karo - Doctor Ko Job Dilao',
+            sub: '5 refer = T-Shirt · 10 refer = Rs 500',
+            highlight: 'Dost ki job lagne par = Rs 1,000',
             imgSrc: PORTAL_IMAGES.posterTopTrophy,
           };
 
@@ -661,10 +661,10 @@ export async function renderReferralPosterPng(params: {
   // Brand Top Bar
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 36px sans-serif';
-  ctx.fillText('www.JobsNath.com', 64, 86);
+  ctx.fillText('JobsNath', 64, 86);
   ctx.fillStyle = '#FDE68A';
   ctx.font = '600 22px sans-serif';
-  ctx.fillText('By Vardhman Consultancy Services · Since 2012', 64, 122);
+  ctx.fillText('Rajasthan ke hospitalo ke liye doctor · www.JobsNath.com', 64, 122);
 
   // Top Right Code Tag
   drawRoundedRect(ctx, W - 360, 48, 296, 78, 16);
@@ -749,11 +749,11 @@ export async function renderReferralPosterPng(params: {
 
   ctx.fillStyle = '#334155';
   ctx.font = '600 22px sans-serif';
-  ctx.fillText(`Helpline: ${COMPANY_INFO.mobile} (Jaipur HQ)`, 376, 1168);
+  ctx.fillText(`Helpline: ${COMPANY_INFO.mobile} (Jaipur, Rajasthan)`, 376, 1168);
   ctx.fillText(`Email: ${COMPANY_INFO.email}`, 376, 1204);
   ctx.fillStyle = '#0B4F8C';
   ctx.font = '700 22px sans-serif';
-  ctx.fillText('www.Jobsnath.com · Mandatory CV Portal', 376, 1246);
+  ctx.fillText('www.JobsNath.com', 376, 1246);
 
   return canvas.toDataURL('image/png');
 }

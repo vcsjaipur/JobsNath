@@ -369,10 +369,10 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
     setErrorMsg(null);
 
     if (fullName.trim().length < 2) {
-      setErrorMsg('Please enter your full name (e.g., Dr. Vikram Mehta).');
+      setErrorMsg('Please enter your full name.');
       return null;
     }
-    if (!validateEmail(email)) {
+    if (email.trim() && !validateEmail(email)) {
       setErrorMsg('Please enter a valid Email ID.');
       return null;
     }
@@ -380,7 +380,11 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
       setErrorMsg('Please enter a valid 10–15 digit Mobile Number.');
       return null;
     }
-    if (!validateNmcReg(nmcRegNo)) {
+    if (!specialty.trim()) {
+      setErrorMsg('Please select your Speciality.');
+      return null;
+    }
+    if (nmcRegNo.trim() && !validateNmcReg(nmcRegNo)) {
       setErrorMsg(
         'Please enter a valid NMC / State Medical Council Registration Number (4–40 alphanumeric chars).'
       );
@@ -388,19 +392,13 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
     }
     if (mode === 'uploaded' && !uploadedFileName) {
       setErrorMsg(
-        'Mandatory Resume Missing: Please upload your PDF/DOC/DOCX resume file or switch to Build Clinical CV Online.'
+        'Please upload your CV / Resume file (PDF/DOC/DOCX) or switch to Build CV Online.'
       );
       return null;
     }
-    if (!hasResumeFileOrBuilt || effectiveResumeText.length < 30) {
+    if (mode === 'built' && (!hasResumeFileOrBuilt || effectiveResumeText.length < 20)) {
       setErrorMsg(
-        'Please complete your Resume Summary (minimum 30 characters) and attach or build your Clinical CV before submitting.'
-      );
-      return null;
-    }
-    if (!completion.meetsMinimum25) {
-      setErrorMsg(
-        `Profile completion is ${completion.percent}%. Minimum 25% of the application form + Resume upload is required to submit.`
+        'Please add a short CV Summary (minimum 20 characters) or upload your CV file before submitting.'
       );
       return null;
     }
@@ -469,14 +467,14 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6 no-print">
           <div>
             <p className="text-xs font-semibold text-[#0B4F8C] mb-1">
-              Doctor Application & Clinical CV Studio · JobsNath.com
+              Doctor Profile &amp; CV · JobsNath
             </p>
             <h1 className="font-display text-3xl font-bold text-slate-900 tracking-tight">
-              Complete Doctor Application Form & Resume Builder
+              Doctor Profile Banao &amp; CV Upload Karo
             </h1>
             <p className="mt-2 text-sm text-slate-600 max-w-2xl">
-              Fill at least 25% of your Naukri-style clinical & personal profile and upload your
-              resume to submit. You can save and return anytime to add your photo and reach 100%.
+              Bas naam, number aur CV de do, baaki baad me. Family, Hobbies, aur full Address
+              optional hai.
             </p>
           </div>
           <button
@@ -496,24 +494,24 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
           <div className="space-y-1">
             <div className="flex items-center gap-3">
               <h2 className="font-display text-lg font-bold text-slate-900">
-                Application Form Completion:{' '}
+                Doctor Profile Completion:{' '}
                 <span className="font-mono text-[#0B4F8C] tabular-nums">
                   {completion.percent}%
                 </span>
               </h2>
               <span
                 className={`text-xs font-semibold ${
-                  completion.canSubmit ? 'text-[#0F766E]' : 'text-amber-700'
+                  hasResumeFileOrBuilt ? 'text-[#0F766E]' : 'text-amber-700'
                 }`}
               >
-                {completion.canSubmit
-                  ? 'Ready to Submit (25%+ & Resume Verified)'
-                  : 'Minimum 25% Form + Resume Required to Submit'}
+                {hasResumeFileOrBuilt
+                  ? 'Ready to Submit'
+                  : 'Bas naam, number aur CV de do, baaki baad me.'}
               </span>
             </div>
             <p className="text-xs text-slate-500">
-              Complete your photo, family, address, academic degrees/diplomas, current & previous
-              employers, CTC, notice period, and hobbies for higher hospital shortlisting.
+              Only Name, Mobile Number, Speciality, and CV are required. Family, Hobbies, and full
+              Address are optional.
             </p>
           </div>
 
@@ -521,16 +519,14 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
             <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200">
               <div
                 className={`h-full transition-all duration-300 ${
-                  completion.canSubmit ? 'bg-[#0F766E]' : 'bg-[#0B4F8C]'
+                  hasResumeFileOrBuilt ? 'bg-[#0F766E]' : 'bg-[#0B4F8C]'
                 }`}
                 style={{ width: `${completion.percent}%` }}
               />
             </div>
             <div className="flex justify-between text-[11px] font-mono text-slate-500 mt-1 tabular-nums">
               <span>0%</span>
-              <span className={completion.meetsMinimum25 ? 'text-[#0F766E] font-semibold' : ''}>
-                25% Min Gate
-              </span>
+              <span>50%</span>
               <span>100%</span>
             </div>
           </div>
@@ -678,13 +674,13 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98290 00000"
+                  placeholder="Apna mobile number likho"
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:border-[#0B4F8C]"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Email ID *
+                  Email ID (Optional)
                 </label>
                 <input
                   type="email"
@@ -750,7 +746,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Full Residential / Clinic Address
+                  Full Residential / Clinic Address (Optional)
                 </label>
                 <input
                   type="text"
@@ -762,7 +758,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  PIN Code
+                  PIN Code (Optional)
                 </label>
                 <input
                   type="text"
@@ -775,7 +771,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Current City *
+                  Current City (Optional)
                 </label>
                 <select
                   value={currentCity}
@@ -836,7 +832,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Highest Degree / Diploma *
+                  Highest Degree / Diploma (Optional)
                 </label>
                 <select
                   value={qualification}
@@ -852,7 +848,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  NMC / State Medical Reg. No. *
+                  NMC / State Medical Reg. No. (Optional)
                 </label>
                 <input
                   type="text"
@@ -864,7 +860,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Medical Council Body *
+                  Medical Council Body (Optional)
                 </label>
                 <input
                   type="text"
@@ -1053,7 +1049,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Hobbies & Personal Interests
+                  Hobbies &amp; Personal Interests (Optional)
                 </label>
                 <input
                   type="text"
@@ -1065,7 +1061,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Languages Known
+                  Languages Known (Optional)
                 </label>
                 <input
                   type="text"
@@ -1078,12 +1074,12 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
             </div>
           </section>
 
-          {/* Section 6: Mandatory Resume Upload / Built CV Gate */}
+          {/* Section 6: CV Upload / Resume Summary & Submit */}
           <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
               <FileText className="w-4 h-4 text-[#0B4F8C]" />
               <h3 className="font-display text-base font-bold text-slate-900">
-                6. Mandatory Resume Upload / CV Summary & Submit
+                6. CV Upload / Resume Summary &amp; Submit
               </h3>
             </div>
 
@@ -1101,7 +1097,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
                         : 'Click to Upload Resume PDF / DOC / DOCX / JPG / PNG (max 8 MB)'}
                     </span>
                     <span className="text-xs text-slate-500 mt-1">
-                      Minimum 25% application form completion + Resume upload required to submit
+                      Bas naam, number aur CV de do, baaki baad me.
                     </span>
                     <input
                       type="file"
@@ -1113,7 +1109,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Resume Summary / Key Highlights (Min 30 characters) *
+                    Resume Summary / Key Highlights (Optional)
                   </label>
                   <textarea
                     rows={4}
@@ -1127,13 +1123,13 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
             ) : (
               <div className="space-y-3">
                 <p className="text-xs text-slate-600">
-                  Online Clinical CV Builder is active. Fill your Academic Degrees / Clinical
-                  Experience / Skills above (and optional extra executive summary below) so your
-                  formatted CV generates automatically.
+                  Online CV Builder is active. Fill your Academic Degrees / Clinical Experience /
+                  Skills above (and optional extra summary below) so your formatted CV generates
+                  automatically.
                 </p>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Executive Career & Academic Resume Summary (Optional Extra Note)
+                    Career &amp; Academic Resume Summary (Optional Extra Note)
                   </label>
                   <textarea
                     rows={3}
@@ -1162,9 +1158,9 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
               <span className="inline-flex items-center gap-1.5 text-xs text-slate-600">
                 <ShieldCheck className="w-4 h-4 text-[#0F766E]" />
-                {completion.canSubmit
-                  ? `Ready (${completion.percent}% complete · Resume attached)`
-                  : `Need 25%+ completion (${completion.percent}% now) & Resume`}
+                {hasResumeFileOrBuilt
+                  ? `Ready (${completion.percent}% complete · CV attached)`
+                  : 'Bas naam, number aur CV de do, baaki baad me.'}
               </span>
               <button
                 type="button"

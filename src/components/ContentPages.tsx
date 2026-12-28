@@ -39,15 +39,13 @@ export const AboutPage: React.FC<{ onNavigate: (page: PageRoute) => void }> = ({
               <BrandLogo variant="jobsnath" size="header" />
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-balance">
-              India's Dedicated Doctors & Hospital Recruitment Partner{' '}
+              JobsNath — Doctor &amp; Hospital Jobs{' '}
               <span className="text-amber-300">Since 2012</span>
             </h1>
             <p className="text-base text-sky-100 leading-relaxed">
-              Founded in 2012 in Vaishali Nagar, Jaipur, Vardhman Consultancy Services operates{' '}
-              <strong className="text-white">www.JobsNath.com</strong> exclusively for the Indian
-              healthcare ecosystem. Every workflow—from NMC registration verification to
-              structured Clinical Resume building—is engineered for doctors, super-specialists,
-              medical colleges, and NABH hospitals.
+              Rajasthan ke hospitalo ke liye doctor, aur doctoro ke liye Rajasthan me job.{' '}
+              <strong className="text-white">JobsNath</strong> connects doctors, specialists,
+              medical colleges, and hospitals directly with verified profiles and clear job details.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <button
@@ -55,14 +53,14 @@ export const AboutPage: React.FC<{ onNavigate: (page: PageRoute) => void }> = ({
                 onClick={() => onNavigate('jobs')}
                 className="px-5 py-2.5 bg-amber-400 text-slate-950 text-sm font-bold rounded-lg hover:bg-amber-300 transition-colors cursor-pointer"
               >
-                Explore Pan-India Jobs
+                Explore Jobs
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('submit-requirements')}
                 className="px-5 py-2.5 bg-white/15 border border-white/30 text-white text-sm font-semibold rounded-lg hover:bg-white/25 transition-colors cursor-pointer"
               >
-                Partner With Our Desk
+                Post Hospital Requirement
               </button>
             </div>
           </div>
@@ -91,21 +89,21 @@ export const AboutPage: React.FC<{ onNavigate: (page: PageRoute) => void }> = ({
           <div className="bg-white border border-slate-200 border-t-4 border-t-[#0F766E] rounded-xl p-6 shadow-xs">
             <MapPin className="w-7 h-7 text-[#0F766E] mb-3" />
             <h2 className="font-display text-lg font-bold text-slate-900">
-              28-State Recruitment Reach
+              Rajasthan &amp; Major Cities
             </h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Active specialist placements across Delhi NCR, Jaipur, Mumbai, Bengaluru, Hyderabad,
-              Chennai, Pune, Ahmedabad, Lucknow, Indore, and emerging Tier-2/3 hubs.
+              Active job listings across Jaipur, Ajmer, Kota, Udaipur, Jodhpur, Bhilwara, Alwar, and
+              other Indian cities.
             </p>
           </div>
           <div className="bg-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-6 shadow-xs">
             <Clock className="w-7 h-7 text-amber-600 mb-3" />
             <h2 className="font-display text-lg font-bold text-slate-900">
-              Rapid Mandate Turnaround
+              Fast Doctor Shortlisting
             </h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Targeted consultant shortlists in 10–18 days and urgent critical care / ICU coverage
-              mobilization within 5–10 days from our Jaipur headquarters.
+              Quick response from our Jaipur, Rajasthan team for specialist doctors, ICU staff, and
+              medical college hiring.
             </p>
           </div>
         </div>
@@ -148,14 +146,14 @@ export const BlogPage: React.FC = () => {
       <section className="bg-gradient-to-r from-[#071D3C] via-[#0B4F8C] to-[#0F766E] text-white mb-10">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-10">
           <p className="text-xs font-bold text-amber-300">
-            Healthcare Career & Staffing Insights · JobsNath.com
+            Doctor Career &amp; Salary Guides · JobsNath
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">
-            Medical Recruitment Blog & NMC Advisory
+            JobsNath Blog — Doctor Salary, Career aur Tips
           </h1>
           <p className="mt-2 text-sm text-sky-100 max-w-2xl">
-            Compensation benchmarks, NMC medical college faculty compliance guides, and clinical CV
-            best practices from Vardhman Consultancy Services.
+            Doctor salary guide, medical college faculty rules aur CV tips — simple language me
+            JobsNath Team ki taraf se.
           </p>
         </div>
       </section>
@@ -372,14 +370,13 @@ export const SubmitRequirementsPage: React.FC<MandateFormProps> = ({
       <section className="bg-gradient-to-r from-[#071D3C] via-[#0B4F8C] to-[#0F766E] text-white mb-10">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-10">
           <p className="text-xs font-bold text-amber-300">
-            Hospital Staffing Mandate Desk · Pan-India Response in 4 Hours
+            Hospital Hiring Form · JobsNath
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">
-            Submit Doctor Staffing Requirements
+            Hospital ke Liye Doctor Chahiye? Requirement Bhejo
           </h1>
           <p className="mt-2 text-sm text-sky-100 max-w-2xl">
-            Share your department-wise specialist, ICU, RMO, or NMC medical college faculty needs
-            directly with Vardhman Consultancy Services.
+            Apne hospital ya medical college ki doctor requirement seedhe JobsNath ko bhejo.
           </p>
         </div>
       </section>
@@ -389,11 +386,11 @@ export const SubmitRequirementsPage: React.FC<MandateFormProps> = ({
           <div className="lg:col-span-5 space-y-5">
             <div className="bg-white border border-slate-200 border-t-4 border-t-[#0F766E] rounded-xl p-6 space-y-4 text-sm shadow-xs">
               <p className="font-display text-lg font-bold text-slate-900">
-                Direct Recruitment Desk (Since 2012)
+                Hamara Pata — Jaipur, Rajasthan
               </p>
               <p className="text-slate-600 text-xs leading-relaxed">
-                Your enquiry goes straight to our Jaipur Head Office mandate review desk with instant
-                SMS/email follow-up support.
+                Aapki requirement seedhe hamari Jaipur team ke paas jayegi. Call ya email par jaldi
+                reply milega.
               </p>
               <p className="flex items-center gap-2.5 text-slate-800">
                 <Phone className="w-4 h-4 text-[#0F766E]" />
@@ -449,7 +446,7 @@ export const SubmitRequirementsPage: React.FC<MandateFormProps> = ({
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 94627 89111"
+                  placeholder="Apna mobile number likho"
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:border-[#0B4F8C]"
                 />
               </div>
@@ -559,8 +556,7 @@ export const SubmitRequirementsPage: React.FC<MandateFormProps> = ({
               <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                 <span>
-                  Requirement mandate saved to Vardhman Consultancy Services. Our Jaipur
-                  recruitment desk will contact you shortly.
+                  Requirement saved with JobsNath. Our Jaipur team will contact you shortly.
                 </span>
               </div>
             )}
@@ -572,9 +568,9 @@ export const SubmitRequirementsPage: React.FC<MandateFormProps> = ({
             >
               {!user && <LogIn className="w-4 h-4" />}
               {submitting
-                ? 'Submitting Mandate...'
+                ? 'Submitting...'
                 : user
-                ? 'Submit Staffing Requirement'
+                ? 'Submit Hiring Requirement'
                 : 'Sign in with Google & Submit Requirement'}
             </button>
           </form>
@@ -646,7 +642,7 @@ export const ContactPage: React.FC<MandateFormProps> = ({
           contactName: inqPayload.name,
           phone: inqPayload.phone,
           email: inqPayload.email,
-          city: 'Jaipur / Pan-India',
+          city: 'Jaipur, Rajasthan',
           subjectOrSpecialty: inqPayload.subject,
           notes: inqPayload.message,
         }),
@@ -656,7 +652,7 @@ export const ContactPage: React.FC<MandateFormProps> = ({
           contactPerson: inqPayload.name,
           mobile: inqPayload.phone,
           email: inqPayload.email,
-          location: 'Jaipur / Pan-India',
+          location: 'Jaipur, Rajasthan',
           positionRequired: inqPayload.subject,
           openingsCount: 1,
           leadType: 'contact_inquiry',
@@ -680,14 +676,13 @@ export const ContactPage: React.FC<MandateFormProps> = ({
       <section className="bg-gradient-to-r from-[#071D3C] via-[#0B4F8C] to-[#0F766E] text-white mb-10">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-10">
           <p className="text-xs font-bold text-amber-300">
-            {COMPANY_INFO.parentCompany} · Since {COMPANY_INFO.establishedYear}
+            JobsNath · Since {COMPANY_INFO.establishedYear}
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">
-            Contact Us — Jaipur Headquarters
+            Contact Us — Jaipur, Rajasthan
           </h1>
           <p className="mt-2 text-sm text-sky-100 max-w-2xl">
-            Reach our Pan-India medical recruitment desk for confidential doctor placements,
-            medical college faculty mandates, or portal verification assistance.
+            Doctor jobs, hospital hiring, ya kisi bhi madad ke liye seedhe contact karein.
           </p>
         </div>
       </section>
@@ -699,8 +694,8 @@ export const ContactPage: React.FC<MandateFormProps> = ({
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-slate-900">Office Address</p>
-                  <p className="text-slate-600">{COMPANY_INFO.address}</p>
+                  <p className="font-semibold text-slate-900">Hamara Pata</p>
+                  <p className="text-slate-600">Jaipur, Rajasthan</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -779,7 +774,7 @@ export const ContactPage: React.FC<MandateFormProps> = ({
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 94627 89111"
+                  placeholder="Apna mobile number likho"
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:border-[#0B4F8C]"
                 />
               </div>
@@ -830,7 +825,7 @@ export const ContactPage: React.FC<MandateFormProps> = ({
             {success && (
               <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Message delivered to Vardhman Consultancy Services, Jaipur.</span>
+                <span>Message delivered to JobsNath, Jaipur, Rajasthan.</span>
               </div>
             )}
 
@@ -882,19 +877,19 @@ export const PrivacyPolicyPage: React.FC<{ onNavigate: (page: PageRoute) => void
               1. Information We Collect
             </h2>
             <p className="mt-2">
-              To facilitate genuine Pan-India healthcare recruitment, JobsNath.com collects only the
+              To facilitate genuine healthcare recruitment, JobsNath collects only the
               information voluntarily submitted by Doctors, Candidates, and Hospital Employers:
             </p>
             <ul className="mt-2 list-disc pl-5 space-y-1.5">
               <li>
-                <strong>Doctor & Candidate Profiles:</strong> Full Name, Father&apos;s Name, Email,
+                <strong>Doctor &amp; Candidate Profiles:</strong> Full Name, Father&apos;s Name, Email,
                 Mobile Number, Residential Address, Date of Birth, NMC / State Medical Council
-                Registration ID, Academic Degrees/Diplomas, Current & Previous Employers,
+                Registration ID, Academic Degrees/Diplomas, Current &amp; Previous Employers,
                 Compensation (Current/Expected CTC), Notice Period, Profile Photo, and uploaded or
-                built Clinical Resumes (CV).
+                built Doctor CV.
               </li>
               <li>
-                <strong>Hospital & Employer Mandates:</strong> Hospital / Medical College Name, NABH /
+                <strong>Hospital &amp; Employer Jobs:</strong> Hospital / Medical College Name, NABH /
                 NMC Accreditation, Bed Capacity, Official Contact Person, Department Requirements,
                 and Posted Job Openings.
               </li>
@@ -924,20 +919,18 @@ export const PrivacyPolicyPage: React.FC<{ onNavigate: (page: PageRoute) => void
             <p className="mt-2">
               Your complete application form, portrait photo, and CV are saved privately in your
               own Doctor Dashboard so you can edit or complete them anytime across logins. Only
-              verified partner hospitals to which you apply—and authorized recruitment specialists at
-              Vardhman Consultancy Services—can inspect your clinical credentials for relevant
-              mandates.
+              checked partner hospitals to which you apply—and authorized recruitment staff at
+              JobsNath—can inspect your profile for relevant jobs.
             </p>
           </div>
 
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900">
-              4. Cloud Security & Storage
+              4. Cloud Security &amp; Storage
             </h2>
             <p className="mt-2">
-              Application records, resumes, and hospital mandates are stored using encrypted Google
-              Firebase Cloud infrastructure with role-based access rules so only you and authorized
-              placement personnel can access private account records.
+              Application records, resumes, and hospital jobs are stored securely so only you and
+              authorized team members can access private account records.
             </p>
           </div>
 
@@ -975,13 +968,13 @@ export const PrivacyPolicyPage: React.FC<{ onNavigate: (page: PageRoute) => void
             </h2>
             <p className="mt-2">
               Doctors and employers may update their profile details anytime from their respective
-              dashboards or request permanent profile removal by contacting our Jaipur headquarters:
+              dashboards or request permanent profile removal by contacting our Jaipur, Rajasthan team:
             </p>
             <div className="mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
               <p className="font-bold text-slate-900">
-                Vardhman Consultancy Services (Data Protection Desk)
+                JobsNath (Jaipur, Rajasthan)
               </p>
-              <p>Address: {COMPANY_INFO.address}</p>
+              <p>Location: Jaipur, Rajasthan</p>
               <p>
                 Helpline:{' '}
                 <a href={`tel:${COMPANY_INFO.mobileRaw}`} className="text-[#0B4F8C] font-bold">

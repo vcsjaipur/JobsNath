@@ -82,7 +82,7 @@ const CARD_TOP_ACCENTS = [
 ] as const;
 
 const MARQUEE_HUBS = [
-  { city: 'Jaipur', role: 'Cardiology & Cath Lab Mandates' },
+  { city: 'Jaipur', role: 'Cardiology & Cath Lab Jobs' },
   { city: 'Delhi', role: 'DM Critical Care & ICU Heads' },
   { city: 'Mumbai', role: 'Surgical Oncology & Robotic Surgery' },
   { city: 'Bangalore', role: 'Neurosurgery & Spine Consultants' },
@@ -165,8 +165,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   No login. Apply directly in seconds across India&apos;s top hospitals.
                 </p>
                 <p className="mt-2 text-sm sm:text-base text-sky-100 leading-relaxed max-w-2xl">
-                  Doctors Recruitment Services in India — Specialist and Hospital Staffing across
-                  super-specialty hospitals, medical colleges, and nursing homes.
+                  Rajasthan ke hospitalo ke liye doctor, aur doctoro ke liye Rajasthan me job.
                 </p>
               </div>
 
@@ -388,59 +387,59 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   src={PORTAL_IMAGES.heroDoctors}
                   alt="Senior Indian specialist doctors walking through a modern super-specialty hospital atrium"
                   className="w-full h-full lg:h-full object-cover"
-                  fallbackTitle="Pan-India Specialist Doctors Network"
+                  fallbackTitle="Doctors & Hospital Network"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-900/55 to-transparent p-6 text-white">
                   <p className="text-xs font-bold text-amber-300">
                     {COMPANY_INFO.shortAddress} · {COMPANY_INFO.mobile}
                   </p>
                   <p className="font-display text-lg font-bold mt-1">
-                    NMC-Verified Doctor Matching & Turnkey Hospital Staffing
+                    Doctor Matching & Hospital Doctor Hiring
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 4-Column Vibrant Proof Strip */}
+          {/* 4-Column Highlights Strip */}
           <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4">
               <p className="font-display text-2xl sm:text-3xl font-extrabold text-amber-300 tabular-nums">
                 Since 2012
               </p>
               <p className="mt-1 text-xs sm:text-sm text-sky-100">
-                Vardhman Consultancy Services Legacy
+                Trusted Healthcare Recruitment
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4">
-              <p className="font-display text-2xl sm:text-3xl font-extrabold text-emerald-300 tabular-nums">
-                450+
+              <p className="font-display text-2xl sm:text-3xl font-extrabold text-emerald-300">
+                Direct Apply
               </p>
               <p className="mt-1 text-xs sm:text-sm text-sky-100">
-                Partner NABH Hospitals & Medical Colleges
+                No Login Required for Jobs
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4">
-              <p className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
-                12,000+
+              <p className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                Doctor Profile
               </p>
               <p className="mt-1 text-xs sm:text-sm text-sky-100">
-                Super-Specialist, Consultant & RMO Placements
+                Easy CV Upload &amp; Resume Builder
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4">
-              <p className="font-display text-2xl sm:text-3xl font-extrabold text-sky-300 tabular-nums">
-                28 States
+              <p className="font-display text-2xl sm:text-3xl font-extrabold text-sky-300">
+                Rajasthan
               </p>
               <p className="mt-1 text-xs sm:text-sm text-sky-100">
-                All Rajasthan & Pan-India Coverage
+                Jaipur, Ajmer, Kota, Udaipur &amp; More
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Dynamic Interactive Pan-India Mandate Ticker */}
+      {/* Dynamic Interactive Jobs Ticker */}
       <section
         aria-label="Active Hiring Cities & Specialties Ticker"
         className="bg-[#061529] text-white border-b border-slate-800 py-3 overflow-hidden jobs-marquee-wrapper"
@@ -623,11 +622,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* Featured Pan-India Doctor Jobs */}
+      {/* Featured Doctor Jobs */}
       <section className="max-w-[1380px] mx-auto px-4 sm:px-6 pb-14">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
-            <p className="text-xs font-bold text-[#0B4F8C]">Curated Hospital Mandates</p>
+            <p className="text-xs font-bold text-[#0B4F8C]">Latest Hospital Jobs</p>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
               Featured Jobs — Specialists, RMOs & Medical Faculty
             </h2>
@@ -637,7 +636,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={() => onNavigate('jobs')}
             className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F766E] hover:underline whitespace-nowrap cursor-pointer"
           >
-            View All Pan-India Jobs
+            View All Jobs
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -919,7 +918,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Jobs By State & District */}
       <section id="jobs-by-state" className="max-w-[1380px] mx-auto px-4 sm:px-6 py-14">
         <div className="mb-8">
-          <p className="text-xs font-bold text-[#0B4F8C]">Pan-India Geographic Coverage</p>
+          <p className="text-xs font-bold text-[#0B4F8C]">Cities &amp; Districts</p>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
             Jobs By State & District
           </h2>
@@ -971,7 +970,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   For Hospitals & Medical Colleges
                 </div>
                 <h3 className="mt-2 font-display text-2xl font-extrabold text-slate-900">
-                  Submit Doctor Staffing Mandates & Access Pre-Vetted Talent
+                  Submit Doctor Hiring Requirements &amp; View Checked Profiles
                 </h3>
                 <p className="mt-2 text-sm text-slate-600 leading-relaxed">
                   Post vacancies directly in your Hospital Dashboard or submit a confidential
@@ -1017,7 +1016,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </li>
                 <li className="flex items-center gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
-                  <span>Full Naukri-Style Doctor Application Form + Photo Saved to Dashboard</span>
+                  <span>Doctor Profile Form + Photo Saved to Dashboard</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
@@ -1215,7 +1214,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
 
             <div>
-              <h3 className="font-bold text-indigo-700 mb-3">Portals & Sister Sites</h3>
+              <h3 className="font-bold text-indigo-700 mb-3">Quick Links</h3>
               <ul className="space-y-2 text-slate-600">
                 <li>
                   <a href="/?page=jobseeker-register" onClick={(e) => { e.preventDefault(); onNavigate('jobseeker-register'); }} className="hover:text-[#0B4F8C]">

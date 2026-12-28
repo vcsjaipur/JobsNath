@@ -110,8 +110,8 @@ export const DashboardReferralWidget: React.FC<DashboardReferralWidgetProps> = (
   }, [user.uid, role, displayName, city, state, photoDataUrl]);
 
   const stats = useMemo(() => computeReferralStats(records, redemptions), [records, redemptions]);
-  const referralUrl = buildReferralUrl(myCode || (role === 'employer' ? 'JH2026-0001' : 'JN2026-0001'));
-  const shareText = `Join JobsNath.com (By Vardhman Consultancy Services, Since 2012) via my referral link: ${referralUrl} (Code: ${myCode})`;
+  const referralUrl = myCode ? buildReferralUrl(myCode) : 'https://jobsnath.com/refer';
+  const shareText = `Join JobsNath via my referral link: ${referralUrl}${myCode ? ` (Code: ${myCode})` : ''}`;
 
   const copyLink = async () => {
     try {
@@ -139,7 +139,7 @@ export const DashboardReferralWidget: React.FC<DashboardReferralWidgetProps> = (
               : `My Referral Link & Rewards (${myCode || 'Loading...'})`}
           </h2>
           <p className="text-xs text-sky-100">
-            Firebase UID stays confidential — share only your unique JobsNath referral ID.
+            Aapka link sirf aapke naam se chalega. Aapki jaankari kisi ko nahi dikhegi.
           </p>
         </div>
 

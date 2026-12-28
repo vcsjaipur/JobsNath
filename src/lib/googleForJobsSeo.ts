@@ -585,18 +585,18 @@ export function getRouteSeoMeta(page: PageRoute, originUrl: string) {
       };
     case 'about':
       return {
-        title: 'About JobsNath.com – Vardhman Consultancy Services (Since 2012)',
+        title: 'About JobsNath.com – Doctor & Hospital Jobs',
         description:
-          'Pan-India medical recruitment & hospital staffing specialist since 2012 in Jaipur, Rajasthan. Connecting verified doctors with NABH hospitals & medical colleges.',
-        keywords: 'Vardhman Consultancy Services Jaipur, Medical Recruitment Agency India, JobsNath',
+          'Rajasthan ke hospitalo ke liye doctor, aur doctoro ke liye Rajasthan me job. Doctor and hospital job portal operated from Jaipur, Rajasthan.',
+        keywords: 'JobsNath Jaipur, Doctor Jobs Rajasthan, Hospital Hiring Jaipur',
         canonicalUrl: `${cleanOrigin}/?page=about`,
         robots: 'index, follow',
       };
     case 'submit-requirements':
       return {
-        title: 'Hire Doctors & Hospital Staff | JobsNath.com Staffing Desk',
+        title: 'Hire Doctors & Hospital Staff | JobsNath.com',
         description:
-          'Submit hospital doctor hiring mandates for MD/MS Consultants, DM/MCh Super-Specialists, RMOs, and Medical College Faculty with 4-hour Pan-India turnaround.',
+          'Submit hospital doctor hiring requirements for MD/MS Consultants, DM/MCh Super-Specialists, RMOs, and Medical College Faculty on JobsNath.com.',
         keywords: 'Hire Doctors India, Hospital Doctor Staffing Agency, Medical College Faculty Hiring',
         canonicalUrl: `${cleanOrigin}/?page=submit-requirements`,
         robots: 'index, follow',
