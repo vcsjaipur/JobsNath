@@ -305,7 +305,7 @@ function buildStaticJobBody(job: SeoJobInput, allJobs: SeoJobInput[]): string {
         <a href="/">Home</a> &rsaquo; <a href="/jobs/">Doctor Jobs in India</a> &rsaquo; <span>${escapeHtml(title)}</span>
       </nav>
       <article>
-        <p style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0B4F8C;margin:0 0 8px;">Vardhman Consultancy Services · JobsNath.com (Since 2012)</p>
+        <p style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0B4F8C;margin:0 0 8px;">JobsNath.com · Doctors &amp; Hospital Jobs</p>
         <h1 style="font-size:28px;margin:0 0 12px;color:#071D3C;">${escapeHtml(title)}</h1>
         <p style="font-size:15px;color:#334155;margin:0 0 20px;"><strong>${escapeHtml(job.hospitalName)}</strong> · ${escapeHtml(job.city)}, ${escapeHtml(state)}, India</p>
         <dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:24px;">
@@ -353,8 +353,8 @@ function buildStaticDirectoryBody(jobs: SeoJobInput[]): string {
     .join('\n');
 
   return `<main style="max-width:980px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;">
-    <h1 style="font-size:30px;margin:0 0 10px;color:#071D3C;">Live Doctors &amp; Hospital Jobs in India — JobsNath.com</h1>
-    <p style="color:#334155;margin:0 0 24px;">Verified specialist doctor vacancies across Cardiology, Medical &amp; Surgical Oncology, Radiology, Neurology, Orthopaedics, Critical Care, OBG, Pediatrics, MBBS RMO, Nursing, Dental, AYUSH &amp; Hospital Administration by Vardhman Consultancy Services (Since 2012), Jaipur.</p>
+    <h1 style="font-size:30px;margin:0 0 10px;color:#071D3C;">Live Doctors &amp; Hospital Jobs in Jaipur &amp; Rajasthan — JobsNath.com</h1>
+    <p style="color:#334155;margin:0 0 24px;">Entry level, middle level, and top level doctor jobs across all branches — MBBS/RMO, Cardiology, CTVS, Neurology, Oncology, Orthopaedics, Critical Care, Emergency, General Medicine, General Surgery, OBG, Pediatrics, Radiology, Anaesthesia, Nephrology, Urology, Gastroenterology, Pulmonology, Endocrinology, Dermatology, Ophthalmology, ENT, Psychiatry, Pathology, Dental, AYUSH, Medical College Faculty &amp; Hospital Administration in Jaipur, Jodhpur, Udaipur, Kota, Ajmer, Bikaner, Alwar, Bhilwara, Sikar &amp; Pali.</p>
     <ul style="list-style:none;padding:0;margin:0;">${cards}</ul>
   </main>`;
 }
@@ -472,7 +472,7 @@ async function main() {
     const titleText = job.position || job.title;
     const salaryText = formatStaticSalary(job.minSalaryLpa, job.maxSalaryLpa);
     const pageTitle = formatJobPageTitle(titleText, job.city);
-    const description = `Apply for ${titleText} at ${job.hospitalName} in ${job.city}, ${state} (${job.qualification ? `${job.qualification}, ` : ''}${salaryText}). Verified Pan-India hiring by Vardhman Consultancy Services since 2012.`;
+    const description = `Apply for ${titleText} at ${job.hospitalName} in ${job.city}, ${state} (${job.qualification ? `${job.qualification}, ` : ''}${salaryText}) on JobsNath.com.`;
     const keywords = [
       titleText,
       `${job.specialty} jobs in ${job.city}`,

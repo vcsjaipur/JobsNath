@@ -1,4 +1,5 @@
 import type { BlogArticle, MedicalJob } from '../types';
+import { ALL_BRANCH_JOBS } from './allBranchJobs';
 
 export const PORTAL_IMAGES = {
   heroDoctors: '/src/assets/images/hero_hospital_doctors_1797082528928.jpg',
@@ -966,6 +967,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
     isUrgent: false,
     isCatalogMandate: true,
   },
+  ...ALL_BRANCH_JOBS,
 ];
 
 export const PORTAL_FAQS = [
