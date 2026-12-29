@@ -304,7 +304,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-medical-superintendent-ajmer',
     employerId: 'vardhman-mandate',
-    hospitalName: 'NABH Multi-Specialty Hospital & Healthcare Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Medical Superintendent (Male / Female)',
@@ -333,7 +333,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-gen-surgeon-ajmer',
     employerId: 'vardhman-mandate',
-    hospitalName: 'NABH Multi-Specialty Hospital & Surgical Care Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant General Surgeon (Male / Female)',
@@ -360,7 +360,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-derm-ajmer',
     employerId: 'vardhman-mandate',
-    hospitalName: 'NABH Multi-Specialty Hospital & Skin Care Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Dermatologist (Male / Female – Fresher Welcome)',
@@ -387,7 +387,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-critical-care-ajmer',
     employerId: 'vardhman-mandate',
-    hospitalName: 'NABH Multi-Specialty Hospital & Critical Care Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Trauma & Critical Care Center',
     accreditation: 'NABH Accredited',
     title: 'Critical Care Intensivist (Male / Female)',
@@ -414,7 +414,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-med-onco-ajmer',
     employerId: 'vardhman-mandate',
-    hospitalName: 'NABH Multi-Specialty Cancer & Oncology Care Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Medical Oncologist (Male / Female – Fresher Welcome)',
@@ -441,7 +441,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-jr-cardio-ajmer',
     employerId: 'vardhman-mandate',
-    hospitalName: 'NABH Multi-Specialty Hospital & Heart Care Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Junior Cardiologist (Male / Female – Fresher Welcome)',
@@ -468,7 +468,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-endo-ajmer',
     employerId: 'vardhman-mandate',
-    hospitalName: 'NABH Multi-Specialty Hospital & Endocrine Care Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant – Endocrinologist (Fresher Welcome)',
@@ -495,7 +495,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-cardio-jaipur',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Apex Eternal Heart & Super-Specialty Institute',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH & NABL Accredited',
     title: 'Senior Consultant – Interventional Cardiology',
@@ -520,7 +520,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-faculty-ajmer',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Ajmer Institute of Medical Sciences & Teaching Hospital',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Medical College & Teaching Hospital',
     accreditation: 'NMC Recognized',
     title: 'Associate Professor / Professor – General Surgery (NMC Faculty)',
@@ -545,7 +545,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-icu-kota',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Hadoti Trauma & Multi-Specialty Hospital',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Trauma & Critical Care Center',
     accreditation: 'NABH Certified',
     title: 'Consultant Intensivist & ICU In-Charge',
@@ -570,7 +570,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-peds-udaipur',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Mewar Children & Neonatal Care Hospital',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Entry-Level',
     title: 'Consultant Pediatrician & Neonatologist (Level-III NICU)',
@@ -595,7 +595,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-ortho-jodhpur',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Marwar Orthopaedic & Spine Super-Specialty Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Orthopaedic & Joint Replacement Surgeon',
@@ -620,7 +620,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-rmo-bhilwara',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Vastra Nagari Multi-Specialty & Nursing Home',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Entry-Level',
     title: 'Resident Medical Officer (RMO) – ICU & Casualty',
@@ -645,7 +645,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-obg-alwar',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Matsya Maternity & Nursing Home Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Certified',
     title: 'Consultant Obstetrician & Gynaecologist (Nursing Home Unit)',
@@ -670,7 +670,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-icu-delhi',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Metro Medicity Tertiary Care Hospital',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Corporate Hospital Chain',
     accreditation: 'NABH & JCI Certified',
     title: 'Consultant Intensivist & Head – Critical Care (ICU)',
@@ -695,7 +695,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-neuro-gurgaon',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Millennium City Quaternary Health Institute',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Corporate Hospital Chain',
     accreditation: 'JCI & NABH Accredited',
     title: 'Senior Consultant – Neurology & Stroke Intervention',
@@ -720,7 +720,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-onco-mumbai',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Sahyadri Comprehensive Cancer & Research Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant – Surgical Oncology (GI & Thoracic)',
@@ -745,7 +745,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-med-onco-jaipur',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Apex Comprehensive Cancer & Hematology Institute',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH & NABL Accredited',
     title: 'Consultant – Medical Oncology & Day-Care Chemotherapy',
@@ -770,7 +770,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-neuro-bengaluru',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Manipal Spectrum Neuro & Spine Institute',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Neurosurgeon (Endoscopic Spine & Skull Base)',
@@ -795,7 +795,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-radio-ahmedabad',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Gujarat Apex Diagnostics & Multi-Specialty Hospital',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH & NABL Accredited',
     title: 'Lead Consultant Radiologist (3T MRI & 128-Slice CT)',
@@ -820,7 +820,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-radio-jaipur',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Pink City Advanced Imaging & Diagnostic Hub',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABL Accredited',
     title: 'Consultant Radiologist & X-Ray / CT / Ultrasound Specialist',
@@ -845,7 +845,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-ops-jaipur',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Fortis Heritage Healthcare Partner Unit',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Corporate Hospital Chain',
     accreditation: 'NABH Accredited',
     title: 'Medical Superintendent & Hospital Operations Head',
@@ -870,7 +870,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-nursing-delhi',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Indraprastha Multi-Specialty Medical Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Chief Nursing Officer / ICU Nursing Supervisor',
@@ -895,7 +895,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-dentist-mumbai',
     employerId: 'vardhman-mandate',
-    hospitalName: 'SmileCraft Maxillofacial & Dental Hospital',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Dental',
     title: 'Consultant Oral & Maxillofacial Surgeon / MDS Dentist',
@@ -920,7 +920,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-physio-bangalore',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Deccan Neuro-Rehab & Sports Medicine Center',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Certified',
     title: 'Senior Neuro & Ortho Physiotherapist',
@@ -945,7 +945,7 @@ export const SHOWCASE_JOBS: MedicalJob[] = [
   {
     id: 'mandate-lab-kota',
     employerId: 'vardhman-mandate',
-    hospitalName: 'Chambal Diagnostics & Reference Laboratory',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABL Accredited',
     title: 'Senior Medical Lab Technician & Quality Coordinator',

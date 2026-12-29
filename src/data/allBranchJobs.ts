@@ -43,7 +43,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 1. MBBS / RMO / DMO & Medical Officer
   makeDoctorJob({
     id: 'mbbs-rmo-duty-doctor-entry-jaipur',
-    hospitalName: 'Partner Multi-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'MBBS Duty Doctor / RMO (Entry Level)',
@@ -62,7 +62,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'senior-rmo-dmo-middle-bhilwara',
-    hospitalName: 'Partner Regional Multi-Specialty Hospital, Bhilwara',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Certified',
     title: 'Senior RMO / Duty Medical Officer (DMO - Middle Level)',
@@ -80,7 +80,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'chief-medical-officer-cmo-top-alwar',
-    hospitalName: 'Partner Multi-Specialty Hospital, Alwar',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Chief Medical Officer (CMO - Top Level)',
@@ -100,7 +100,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 2. Emergency & Trauma Medicine
   makeDoctorJob({
     id: 'casualty-medical-officer-emergency-entry-kota',
-    hospitalName: 'Partner Trauma & Multi-Specialty Hospital, Kota',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Trauma & Critical Care Center',
     accreditation: 'NABH Compliant',
     title: 'Casualty Medical Officer / Emergency Doctor (Entry Level)',
@@ -119,7 +119,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'emergency-medicine-consultant-middle-jodhpur',
-    hospitalName: 'Partner Multi-Specialty Trauma Hospital, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Trauma & Critical Care Center',
     accreditation: 'NABH Accredited',
     title: 'Consultant Emergency & Trauma Medicine (Middle Level)',
@@ -137,7 +137,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-emergency-trauma-top-jaipur',
-    hospitalName: 'Partner Super-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'HOD & Senior Consultant – Emergency Medicine (Top Level)',
@@ -157,7 +157,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 3. General Medicine / Internal Medicine
   makeDoctorJob({
     id: 'junior-resident-general-medicine-entry-sikar',
-    hospitalName: 'Partner Multi-Specialty Hospital, Sikar',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Physician / Senior Resident – General Medicine (Entry Level)',
@@ -175,7 +175,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-general-medicine-physician-middle-udaipur',
-    hospitalName: 'Partner Multi-Specialty Hospital, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Physician – Internal Medicine (Middle Level)',
@@ -193,7 +193,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-internal-medicine-top-jaipur',
-    hospitalName: 'Partner Super-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Senior Consultant & HOD – Internal Medicine (Top Level)',
@@ -213,7 +213,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 4. General & Laparoscopic Surgery
   makeDoctorJob({
     id: 'junior-general-surgeon-entry-bikaner',
-    hospitalName: 'Partner Multi-Specialty Hospital, Bikaner',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior General Surgeon / Senior Resident (Entry Level)',
@@ -231,7 +231,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-laparoscopic-surgeon-middle-jodhpur',
-    hospitalName: 'Partner Multi-Specialty Surgical Hospital, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant General & Laparoscopic Surgeon (Middle Level)',
@@ -249,7 +249,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-general-gi-surgery-top-jaipur',
-    hospitalName: 'Partner Surgical Institute & Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Senior Consultant & HOD – Minimal Access Surgery (Top Level)',
@@ -269,7 +269,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 5. Cardiology
   makeDoctorJob({
     id: 'junior-cardiologist-cath-lab-entry-ajmer',
-    hospitalName: 'Partner Cardiac & Multi-Specialty Hospital, Ajmer',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Junior Cardiologist / Fellow – Non-Invasive & Cath Lab (Entry Level)',
@@ -287,7 +287,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'interventional-cardiologist-middle-udaipur',
-    hospitalName: 'Partner Heart & Multi-Specialty Institute, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Interventional Cardiologist (Middle Level)',
@@ -305,7 +305,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'director-hod-cardiology-top-jaipur',
-    hospitalName: 'Partner Tertiary Heart Center, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Director & HOD – Interventional Cardiology (Top Level)',
@@ -325,7 +325,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 6. Cardiothoracic Surgery (CTVS)
   makeDoctorJob({
     id: 'junior-ctvs-surgeon-entry-jaipur',
-    hospitalName: 'Partner Heart & Vascular Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Junior CTVS Surgeon / Senior Resident (Entry Level)',
@@ -343,7 +343,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-ctvs-surgeon-middle-jodhpur',
-    hospitalName: 'Partner Tertiary Cardiac Hospital, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Cardiac Surgeon – CTVS (Middle Level)',
@@ -361,7 +361,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-chief-ctvs-surgeon-top-jaipur',
-    hospitalName: 'Partner Cardiac Sciences Center, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Chief Cardiac Surgeon & HOD – CTVS (Top Level)',
@@ -381,7 +381,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 7. Neurology & Neurosurgery
   makeDoctorJob({
     id: 'junior-neurologist-entry-kota',
-    hospitalName: 'Partner Neuro & Multi-Specialty Hospital, Kota',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Neurologist / Registrar – Neurology (Entry Level)',
@@ -399,7 +399,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-neurosurgeon-middle-bikaner',
-    hospitalName: 'Partner Trauma & Neuro Hospital, Bikaner',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Neurosurgeon – Brain & Spine (Middle Level)',
@@ -417,7 +417,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'director-hod-neurosciences-top-jaipur',
-    hospitalName: 'Partner Super-Specialty Neurosciences Institute, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Director & HOD – Neurology & Neurosurgery (Top Level)',
@@ -437,7 +437,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 8. Medical & Surgical Oncology
   makeDoctorJob({
     id: 'junior-medical-oncologist-entry-udaipur',
-    hospitalName: 'Partner Cancer & Multi-Specialty Hospital, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Medical Oncologist / Fellow (Entry Level)',
@@ -455,7 +455,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-surgical-oncologist-middle-jaipur',
-    hospitalName: 'Partner Comprehensive Cancer Center, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Surgical Oncologist (Middle Level)',
@@ -473,7 +473,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-director-oncology-top-jodhpur',
-    hospitalName: 'Partner Tertiary Oncology Hospital, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Director & HOD – Oncology Services (Top Level)',
@@ -493,7 +493,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 9. Orthopaedics, Joint Replacement & Spine
   makeDoctorJob({
     id: 'junior-orthopaedic-surgeon-entry-pali',
-    hospitalName: 'Partner Ortho & Trauma Center, Pali',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Trauma & Critical Care Center',
     accreditation: 'NABH Compliant',
     title: 'Junior Orthopaedic Surgeon / Senior Resident (Entry Level)',
@@ -511,7 +511,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-joint-replacement-surgeon-middle-kota',
-    hospitalName: 'Partner Bone & Joint Hospital, Kota',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Orthopaedic & Joint Replacement Surgeon (Middle Level)',
@@ -529,7 +529,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-orthopaedics-spine-top-jaipur',
-    hospitalName: 'Partner Super-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'HOD & Senior Consultant – Orthopaedics & Spine (Top Level)',
@@ -549,7 +549,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 10. Critical Care & ICU
   makeDoctorJob({
     id: 'icu-registrar-junior-doctor-entry-jodhpur',
-    hospitalName: 'Partner Multi-Specialty Hospital, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Trauma & Critical Care Center',
     accreditation: 'NABH Compliant',
     title: 'ICU Registrar / Junior Intensivist (Entry Level)',
@@ -568,7 +568,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-intensivist-critical-care-middle-alwar',
-    hospitalName: 'Partner Tertiary Care Hospital, Alwar',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Critical Care Intensivist (Middle Level)',
@@ -586,7 +586,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'director-hod-critical-care-icu-top-jaipur',
-    hospitalName: 'Partner Super-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Director & HOD – Critical Care Medicine (Top Level)',
@@ -606,7 +606,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 11. Pediatrics & Neonatology (NICU)
   makeDoctorJob({
     id: 'junior-pediatrician-nicu-entry-udaipur',
-    hospitalName: 'Partner Mother & Child Hospital, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Compliant',
     title: 'Junior Pediatrician / NICU Resident (Entry Level)',
@@ -624,7 +624,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-neonatologist-pediatrician-middle-ajmer',
-    hospitalName: 'Partner Women & Children Hospital, Ajmer',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Pediatrician & Neonatologist (Middle Level)',
@@ -642,7 +642,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-pediatrics-nicu-top-jaipur',
-    hospitalName: 'Partner Tertiary Mother & Child Institute, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'HOD & Senior Consultant – Pediatrics & NICU (Top Level)',
@@ -662,7 +662,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 12. Obstetrics & Gynaecology (OBG & IVF)
   makeDoctorJob({
     id: 'junior-obg-gynaecologist-entry-ajmer',
-    hospitalName: 'Partner Women & Child Care Hospital, Ajmer',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Gynaecologist / Senior Resident – OBG (Entry Level)',
@@ -680,7 +680,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-obg-laparoscopy-ivf-middle-sikar',
-    hospitalName: 'Partner Women Wellness & IVF Hospital, Sikar',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Accredited',
     title: 'Consultant OBG, Gynae Laparoscopy & IVF (Middle Level)',
@@ -698,7 +698,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-obg-ivf-director-top-jaipur',
-    hospitalName: 'Partner Women & Fertility Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Senior Consultant & HOD – OBG & Reproductive Medicine (Top Level)',
@@ -718,7 +718,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 13. Anaesthesiology & Pain Medicine
   makeDoctorJob({
     id: 'junior-anaesthetist-entry-alwar',
-    hospitalName: 'Partner Multi-Specialty Hospital, Alwar',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Anaesthesiologist / Registrar (Entry Level)',
@@ -736,7 +736,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-anaesthesiologist-middle-bhilwara',
-    hospitalName: 'Partner Surgical & Critical Care Hospital, Bhilwara',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Anaesthesiologist & Pain Specialist (Middle Level)',
@@ -754,7 +754,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-anaesthesiology-top-jaipur',
-    hospitalName: 'Partner Multi-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'HOD & Senior Consultant – Anaesthesiology & Pain Medicine (Top Level)',
@@ -774,7 +774,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 14. Radiology & Interventional Imaging
   makeDoctorJob({
     id: 'junior-radiologist-entry-bhilwara',
-    hospitalName: 'Partner Diagnostic & Imaging Hospital, Bhilwara',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Radiologist / Registrar (Entry Level)',
@@ -792,7 +792,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-radiologist-ct-mri-middle-kota',
-    hospitalName: 'Partner Imaging & Super-Specialty Center, Kota',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Radiologist – CT, MRI & Fetal Imaging (Middle Level)',
@@ -810,7 +810,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-interventional-radiology-top-jaipur',
-    hospitalName: 'Partner Tertiary Diagnostic & Hospital Campus, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'HOD & Senior Consultant – Interventional Radiology (Top Level)',
@@ -830,7 +830,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 15. Nephrology & Urology
   makeDoctorJob({
     id: 'junior-nephrologist-dialysis-entry-jodhpur',
-    hospitalName: 'Partner Kidney & Multi-Specialty Hospital, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Nephrologist / Dialysis Physician (Entry Level)',
@@ -848,7 +848,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-urologist-endourology-middle-bikaner',
-    hospitalName: 'Partner Urology & Multi-Specialty Hospital, Bikaner',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Urologist – Endourology & Laser (Middle Level)',
@@ -866,7 +866,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-nephrology-transplant-top-jaipur',
-    hospitalName: 'Partner Renal & Transplant Institute, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Director & HOD – Nephrology & Renal Transplant (Top Level)',
@@ -886,7 +886,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 16. Gastroenterology & Hepatology
   makeDoctorJob({
     id: 'junior-gastroenterologist-entry-sikar',
-    hospitalName: 'Partner Multi-Specialty Hospital, Sikar',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Gastroenterologist / Fellow (Entry Level)',
@@ -904,7 +904,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-gastroenterologist-ercp-middle-udaipur',
-    hospitalName: 'Partner Digestive & Liver Hospital, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Medical Gastroenterologist – ERCP/EUS (Middle Level)',
@@ -922,7 +922,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-gastro-hepatology-top-jaipur',
-    hospitalName: 'Partner Liver & Digestive Sciences Institute, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Director & HOD – Gastroenterology & Hepatology (Top Level)',
@@ -942,7 +942,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 17. Pulmonology & Chest Medicine
   makeDoctorJob({
     id: 'junior-pulmonologist-entry-bikaner',
-    hospitalName: 'Partner Chest & Multi-Specialty Hospital, Bikaner',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Pulmonologist / Senior Resident (Entry Level)',
@@ -960,7 +960,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-pulmonologist-middle-ajmer',
-    hospitalName: 'Partner Respiratory & Critical Care Hospital, Ajmer',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Pulmonologist & Bronchoscopy Specialist (Middle Level)',
@@ -978,7 +978,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-pulmonology-sleep-top-jaipur',
-    hospitalName: 'Partner Super-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'HOD & Senior Consultant – Interventional Pulmonology (Top Level)',
@@ -998,7 +998,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 18. Endocrinology & Diabetology
   makeDoctorJob({
     id: 'junior-diabetologist-endocrinologist-entry-ajmer',
-    hospitalName: 'Partner Diabetes & Multi-Specialty Hospital, Ajmer',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Diabetologist / Endocrine Fellow (Entry Level)',
@@ -1016,7 +1016,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-endocrinologist-middle-jaipur',
-    hospitalName: 'Partner Super-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Endocrinologist & Diabetologist (Middle Level)',
@@ -1034,7 +1034,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-endocrinology-metabolic-top-jodhpur',
-    hospitalName: 'Partner Endocrine & Metabolic Institute, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Senior Consultant & HOD – Endocrinology (Top Level)',
@@ -1054,7 +1054,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 19. Dermatology & Cosmetology
   makeDoctorJob({
     id: 'junior-dermatologist-entry-udaipur',
-    hospitalName: 'Partner Skin & Multi-Specialty Hospital, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Compliant',
     title: 'Junior Dermatologist / Registrar (Entry Level)',
@@ -1072,7 +1072,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-dermatologist-cosmetologist-middle-kota',
-    hospitalName: 'Partner Aesthetics & Dermatology Center, Kota',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Compliant',
     title: 'Consultant Dermatologist & Laser Specialist (Middle Level)',
@@ -1090,7 +1090,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-dermatology-aesthetics-top-jaipur',
-    hospitalName: 'Partner Premier Skin & Hospital Group, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Senior Consultant & HOD – Dermatology & Aesthetics (Top Level)',
@@ -1110,7 +1110,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 20. Ophthalmology (Eye Care)
   makeDoctorJob({
     id: 'junior-ophthalmologist-entry-kota',
-    hospitalName: 'Partner Eye Care & Multi-Specialty Hospital, Kota',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Compliant',
     title: 'Junior Ophthalmologist / Fellow (Entry Level)',
@@ -1128,7 +1128,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-phaco-retina-ophthalmologist-middle-jaipur',
-    hospitalName: 'Partner Super-Specialty Eye Institute, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Accredited',
     title: 'Consultant Ophthalmologist – Phaco & Vitreo-Retina (Middle Level)',
@@ -1146,7 +1146,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'medical-director-ophthalmology-top-udaipur',
-    hospitalName: 'Partner Eye Hospital, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Accredited',
     title: 'Chief Ophthalmologist & Medical Director – Eye Care (Top Level)',
@@ -1166,7 +1166,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 21. ENT (Otorhinolaryngology)
   makeDoctorJob({
     id: 'junior-ent-surgeon-entry-alwar',
-    hospitalName: 'Partner Multi-Specialty Hospital, Alwar',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior ENT Surgeon / Senior Resident (Entry Level)',
@@ -1184,7 +1184,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-ent-fess-surgeon-middle-pali',
-    hospitalName: 'Partner ENT & Multi-Specialty Hospital, Pali',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant ENT & Endoscopic Sinus Surgeon (Middle Level)',
@@ -1202,7 +1202,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-ent-head-neck-cochlear-top-jaipur',
-    hospitalName: 'Partner Super-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'HOD & Senior Consultant – ENT, Skull Base & Cochlear Implant (Top Level)',
@@ -1222,7 +1222,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 22. Psychiatry & Mental Health
   makeDoctorJob({
     id: 'junior-psychiatrist-entry-jodhpur',
-    hospitalName: 'Partner Mental Health & Multi-Specialty Hospital, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Junior Psychiatrist / Senior Resident (Entry Level)',
@@ -1240,7 +1240,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-psychiatrist-middle-ajmer',
-    hospitalName: 'Partner Neuro-Psychiatry & Wellness Hospital, Ajmer',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Psychiatrist & De-addiction Specialist (Middle Level)',
@@ -1258,7 +1258,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-psychiatry-behavioral-top-jaipur',
-    hospitalName: 'Partner Tertiary Hospital & Behavioral Center, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'HOD & Senior Consultant – Psychiatry & Behavioral Sciences (Top Level)',
@@ -1278,7 +1278,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 23. Pathology & Microbiology
   makeDoctorJob({
     id: 'junior-pathologist-entry-bhilwara',
-    hospitalName: 'Partner NABL Diagnostic Lab & Hospital, Bhilwara',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABL Accredited',
     title: 'Junior Pathologist / Lab Doctor (Entry Level)',
@@ -1296,7 +1296,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-histopathologist-microbiologist-middle-jaipur',
-    hospitalName: 'Partner Reference Laboratory & Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABL Accredited',
     title: 'Consultant Histopathologist / Microbiology Lab Head (Middle Level)',
@@ -1314,7 +1314,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'lab-director-chief-pathologist-top-udaipur',
-    hospitalName: 'Partner Hospital Diagnostic Laboratory, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABL Accredited',
     title: 'Chief Pathologist & Laboratory Director (Top Level)',
@@ -1334,7 +1334,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 24. Dental Doctors (BDS / MDS)
   makeDoctorJob({
     id: 'bds-junior-dentist-entry-jaipur',
-    hospitalName: 'Partner Dental & Multi-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'BDS Dental Surgeon / Associate Dentist (Entry Level)',
@@ -1352,7 +1352,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'mds-consultant-dental-surgeon-middle-kota',
-    hospitalName: 'Partner Dental Wing & Hospital, Kota',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant MDS Dental Surgeon – Endodontics / Prostho / Ortho (Middle Level)',
@@ -1370,7 +1370,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'hod-dental-maxillofacial-top-jodhpur',
-    hospitalName: 'Partner Multi-Specialty Hospital Dental Wing, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'HOD & Senior Consultant – Dental & Maxillofacial Surgery (Top Level)',
@@ -1390,7 +1390,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 25. AYUSH Doctors (BAMS / BHMS / BUMS)
   makeDoctorJob({
     id: 'ayush-bams-bhms-rmo-entry-ajmer',
-    hospitalName: 'Partner Hospital & Wellness Center, Ajmer',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'BAMS / BHMS / BUMS Duty Doctor – AYUSH RMO (Entry Level)',
@@ -1408,7 +1408,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'ayush-consultant-panchakarma-middle-udaipur',
-    hospitalName: 'Partner Integrated Ayurveda & Wellness Hospital, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Specialty Clinic / IVF / Eye',
     accreditation: 'NABH Compliant',
     title: 'Consultant Ayurvedic / Homeopathic Physician (Middle Level)',
@@ -1426,7 +1426,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'ayush-chief-physician-medical-head-top-jaipur',
-    hospitalName: 'Partner Integrated AYUSH Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Senior AYUSH Consultant & Medical Head (Top Level)',
@@ -1446,7 +1446,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 26. Medical College Faculty (Pre-Clinical, Para-Clinical & Clinical)
   makeDoctorJob({
     id: 'assistant-professor-medical-college-entry-bikaner',
-    hospitalName: 'Partner Medical College & Teaching Hospital, Bikaner',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Medical College & Teaching Hospital',
     accreditation: 'NMC Recognized',
     title: 'Assistant Professor – Pre/Para/Clinical Departments (Entry Faculty)',
@@ -1464,7 +1464,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'associate-professor-medical-college-middle-jodhpur',
-    hospitalName: 'Partner Teaching Hospital & Medical University, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Medical College & Teaching Hospital',
     accreditation: 'NMC Recognized',
     title: 'Associate Professor – Clinical & Para-Clinical (Middle Faculty)',
@@ -1482,7 +1482,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'professor-dean-principal-medical-college-top-jaipur',
-    hospitalName: 'Partner Medical College & Teaching Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Medical College & Teaching Hospital',
     accreditation: 'NMC Recognized',
     title: 'Professor / HOD / Dean / Principal – Medical College (Top Level)',
@@ -1502,7 +1502,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // 27. Hospital Administration & Leadership
   makeDoctorJob({
     id: 'assistant-hospital-administrator-entry-kota',
-    hospitalName: 'Partner Multi-Specialty Hospital, Kota',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Compliant',
     title: 'Assistant Hospital Administrator / Quality Officer (Entry Level)',
@@ -1520,7 +1520,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'deputy-medical-superintendent-dms-middle-alwar',
-    hospitalName: 'Partner Multi-Specialty Hospital, Alwar',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Multi-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Deputy Medical Superintendent (DMS - Middle Level)',
@@ -1538,7 +1538,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'medical-director-ceo-hospital-top-jaipur',
-    hospitalName: 'Partner Super-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Medical Director / Group Medical Superintendent (Top Level)',
@@ -1558,7 +1558,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   // Extra Super-Specialty Branches in Jaipur & Top Rajasthan Cities (6 Additional High-SEO Openings)
   makeDoctorJob({
     id: 'consultant-rheumatologist-middle-jaipur',
-    hospitalName: 'Partner Super-Specialty Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Rheumatologist & Clinical Immunologist (Middle Level)',
@@ -1576,7 +1576,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-hematologist-bmt-middle-jodhpur',
-    hospitalName: 'Partner Cancer & Hematology Institute, Jodhpur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Clinical Hematologist & BMT Physician (Middle Level)',
@@ -1594,7 +1594,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-plastic-reconstructive-surgeon-middle-udaipur',
-    hospitalName: 'Partner Trauma & Super-Specialty Hospital, Udaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Plastic, Reconstructive & Aesthetic Surgeon (Middle Level)',
@@ -1612,7 +1612,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-vascular-surgeon-middle-jaipur',
-    hospitalName: 'Partner Heart & Vascular Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Vascular & Endovascular Surgeon (Middle Level)',
@@ -1630,7 +1630,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'consultant-pediatric-surgeon-middle-jaipur',
-    hospitalName: 'Partner Children & Tertiary Care Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Consultant Pediatric & Neonatal Surgeon (Middle Level)',
@@ -1648,7 +1648,7 @@ export const ALL_BRANCH_JOBS: MedicalJob[] = [
   }),
   makeDoctorJob({
     id: 'senior-consultant-radiation-oncologist-top-jaipur',
-    hospitalName: 'Partner Comprehensive Oncology Hospital, Jaipur',
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     hospitalType: 'Super-Specialty Hospital',
     accreditation: 'NABH Accredited',
     title: 'Senior Consultant & HOD – Radiation Oncology (Top Level)',

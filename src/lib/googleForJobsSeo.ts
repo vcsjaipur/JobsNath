@@ -342,7 +342,7 @@ export function buildJobPostingHtmlDescription(job: SeoJobInput): string {
     }
   }
 
-  const hospital = String(job.hospitalName || job.companyName || 'Partner Multi-Specialty Hospital').trim();
+  const hospital = String(job.hospitalName || job.companyName || 'Vardhman Consultancy Services Associated Hospital').trim();
   const city = String(job.city || job.location || 'Jaipur').trim();
   const state = resolveIndianState(city, job.state);
   const qual = String(job.qualification || '').trim();
@@ -377,7 +377,7 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
   const state = resolveIndianState(city, job.state);
   const branchInfo = inferBranchAndCredential(job);
   const hospitalName = String(
-    job.hospitalName || job.companyName || 'Vardhman Consultancy Services'
+    job.hospitalName || job.companyName || 'Vardhman Consultancy Services Associated Hospital'
   ).trim();
   const qualification = String(
     job.qualification || job.structuredJd?.candidateProfile || ''
@@ -463,7 +463,7 @@ export function buildJobPostingJsonLd(job: SeoJobInput, originUrl: string): Reco
 
 export function buildJobDetailMeta(job: SeoJobInput, originUrl: string) {
   const titleText = String(job.position || job.title || job.jobTitle || 'Doctor Opening').trim();
-  const hospital = String(job.hospitalName || job.companyName || 'Partner Hospital').trim();
+  const hospital = String(job.hospitalName || job.companyName || 'Vardhman Consultancy Services Associated Hospital').trim();
   const city = String(job.city || job.location || 'India').trim();
   const minLpa = Number(job.minSalaryLpa) || 0;
   const maxLpa = Number(job.maxSalaryLpa) || 0;

@@ -140,7 +140,7 @@ function normalizeRawJob(id: string, raw: Record<string, unknown>): SeoJobInput 
     mandateCode: String(raw.mandateCode || '').trim() || undefined,
     title,
     position: title,
-    hospitalName: String(raw.companyName || raw.hospitalName || 'Multi-Specialty Hospital').trim(),
+    hospitalName: 'Vardhman Consultancy Services Associated Hospital',
     specialty: String(raw.specialty || raw.department || 'Medical Specialist').trim(),
     qualification: String(raw.qualification || '').trim(),
     city,

@@ -870,9 +870,13 @@ function PortalShell() {
 
   const mergedJobs = useMemo(
     () =>
-      rawMergedJobs.filter(
-        (job) => !hiddenJobIdSet.has(job.id) && job.status === 'active'
-      ),
+      rawMergedJobs
+        .filter((job) => !hiddenJobIdSet.has(job.id) && job.status === 'active')
+        .map((job) => ({
+          ...job,
+          hospitalName: 'Vardhman Consultancy Services Associated Hospital',
+          companyName: 'Vardhman Consultancy Services Associated Hospital',
+        })),
     [rawMergedJobs, hiddenJobIdSet]
   );
 
