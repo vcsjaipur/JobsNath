@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { collection, doc, getDoc, getDocs, limit, query, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, query, where } from 'firebase/firestore';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -26,8 +26,10 @@ import {
   db,
   googleProvider,
   handleFirestoreError,
+  isOwnerEmail,
   isQuotaExceededError,
   OperationType,
+  OWNER_NAME,
   primaryFirebaseConfig,
 } from './firebase';
 import {
@@ -258,13 +260,9 @@ function PortalShell() {
   }, []);
 
   const [adminSignedOut, setAdminSignedOut] = useState(false);
+  const [ownerTestRecordCount, setOwnerTestRecordCount] = useState(0);
 
-  const isAdmin = Boolean(
-    user &&
-      user.email &&
-      user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
-      user.emailVerified
-  );
+  const isAdmin = Boolean(user && isOwnerEmail(user.email) && user.emailVerified);
 
   // Listen for private #Admin-Dashboard / #vcs-admin hash navigation and /refer URL changes
   useEffect(() => {
@@ -425,79 +423,100 @@ function PortalShell() {
     async (activeUser: User) => {
       const uid = activeUser.uid;
       try {
-        const [candSnap, empSnap] = await Promise.all([
-          getDoc(doc(db, 'candidates', uid)),
-          getDoc(doc(db, 'employers', uid)),
-        ]);
+        const activeIsAdmin = Boolean(isOwnerEmail(activeUser.email) && activeUser.emailVerified);
 
-        setCandidateProfile(
-          candSnap.exists() ? (candSnap.data() as CandidateProfile) : null
-        );
-        setEmployerProfile(
-          empSnap.exists() ? (empSnap.data() as EmployerProfile) : null
-        );
+        if (activeIsAdmin) {
+          // Owner (Vikas Jain) must NEVER be loaded as a Candidate or Employer
+          setCandidateProfile(null);
+          setEmployerProfile(null);
+          setCandidateApplications([]);
+          setEmployerJobs([]);
+          setEmployerApplications([]);
+          setEmployerRequirements([]);
 
-        const [candAppsSnap, empJobsSnap, empAppsSnap, empReqsSnap] = await Promise.all([
-          getDocs(
-            query(
-              collection(db, 'applications'),
-              where('candidateId', '==', uid),
-              limit(25)
-            )
-          ),
-          getDocs(
-            query(
-              collection(db, 'jobs'),
-              where('employerId', '==', uid),
-              limit(25)
-            )
-          ),
-          getDocs(
-            query(
-              collection(db, 'applications'),
-              where('employerId', '==', uid),
-              limit(25)
-            )
-          ),
-          getDocs(
-            query(
-              collection(db, 'requirementRequests'),
-              where('createdByUid', '==', uid),
-              limit(25)
-            )
-          ),
-        ]);
+          // Check whether leftover test records exist under the owner UID so they can be cleaned up in 1 click
+          const ownerDocChecks = await Promise.allSettled([
+            getDoc(doc(db, 'candidates', uid)),
+            getDoc(doc(db, 'employers', uid)),
+            getDoc(doc(db, 'resume_godam', uid)),
+            getDoc(doc(db, 'users', uid)),
+          ]);
+          const leftoverCount = ownerDocChecks.filter(
+            (r) => r.status === 'fulfilled' && r.value.exists()
+          ).length;
+          setOwnerTestRecordCount(leftoverCount);
+        } else {
+          const [candSnap, empSnap] = await Promise.all([
+            getDoc(doc(db, 'candidates', uid)),
+            getDoc(doc(db, 'employers', uid)),
+          ]);
 
-        setCandidateApplications(
-          candAppsSnap.docs.map((d) => ({
-            ...(d.data() as Omit<JobApplication, 'id'>),
-            id: d.id,
-          }))
-        );
-        setEmployerJobs(
-          empJobsSnap.docs.map((d) => ({
-            ...(d.data() as Omit<MedicalJob, 'id'>),
-            id: d.id,
-          }))
-        );
-        setEmployerApplications(
-          empAppsSnap.docs.map((d) => ({
-            ...(d.data() as Omit<JobApplication, 'id'>),
-            id: d.id,
-          }))
-        );
-        setEmployerRequirements(
-          empReqsSnap.docs.map((d) => ({
-            ...(d.data() as Omit<RequirementRequest, 'id'>),
-            id: d.id,
-          }))
-        );
+          setCandidateProfile(
+            candSnap.exists() ? (candSnap.data() as CandidateProfile) : null
+          );
+          setEmployerProfile(
+            empSnap.exists() ? (empSnap.data() as EmployerProfile) : null
+          );
 
-        if (
-          activeUser.email &&
-          activeUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
-          activeUser.emailVerified
-        ) {
+          const [candAppsSnap, empJobsSnap, empAppsSnap, empReqsSnap] = await Promise.all([
+            getDocs(
+              query(
+                collection(db, 'applications'),
+                where('candidateId', '==', uid),
+                limit(25)
+              )
+            ),
+            getDocs(
+              query(
+                collection(db, 'jobs'),
+                where('employerId', '==', uid),
+                limit(25)
+              )
+            ),
+            getDocs(
+              query(
+                collection(db, 'applications'),
+                where('employerId', '==', uid),
+                limit(25)
+              )
+            ),
+            getDocs(
+              query(
+                collection(db, 'requirementRequests'),
+                where('createdByUid', '==', uid),
+                limit(25)
+              )
+            ),
+          ]);
+
+          setCandidateApplications(
+            candAppsSnap.docs.map((d) => ({
+              ...(d.data() as Omit<JobApplication, 'id'>),
+              id: d.id,
+            }))
+          );
+          setEmployerJobs(
+            empJobsSnap.docs.map((d) => ({
+              ...(d.data() as Omit<MedicalJob, 'id'>),
+              id: d.id,
+            }))
+          );
+          setEmployerApplications(
+            empAppsSnap.docs.map((d) => ({
+              ...(d.data() as Omit<JobApplication, 'id'>),
+              id: d.id,
+            }))
+          );
+          setEmployerRequirements(
+            empReqsSnap.docs.map((d) => ({
+              ...(d.data() as Omit<RequirementRequest, 'id'>),
+              id: d.id,
+            }))
+          );
+          setOwnerTestRecordCount(0);
+        }
+
+        if (activeIsAdmin) {
           const adminResults = await Promise.allSettled([
             getDocs(query(collection(db, 'candidates'), limit(80))),
             getDocs(query(collection(db, 'employers'), limit(80))),
@@ -526,12 +545,16 @@ function PortalShell() {
 
           if (allCandsRes.status === 'fulfilled') {
             setAllCandidatesAdmin(
-              allCandsRes.value.docs.map((d) => d.data() as CandidateProfile)
+              allCandsRes.value.docs
+                .map((d) => d.data() as CandidateProfile)
+                .filter((c) => !isOwnerEmail(c.email))
             );
           }
           if (allEmpsRes.status === 'fulfilled') {
             setAllEmployersAdmin(
-              allEmpsRes.value.docs.map((d) => d.data() as EmployerProfile)
+              allEmpsRes.value.docs
+                .map((d) => d.data() as EmployerProfile)
+                .filter((e) => !isOwnerEmail(e.email))
             );
           }
           if (allReqsRes.status === 'fulfilled') {
@@ -646,8 +669,7 @@ function PortalShell() {
         setAdminSignedOut(false);
         void loadUserWorkspace(nextUser);
         if (
-          nextUser.email &&
-          nextUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+          isOwnerEmail(nextUser.email) &&
           nextUser.emailVerified &&
           !adminDismissedAutoRouteRef.current
         ) {
@@ -658,6 +680,7 @@ function PortalShell() {
         }
       } else {
         adminDismissedAutoRouteRef.current = false;
+        setOwnerTestRecordCount(0);
         setCandidateProfile(null);
         setEmployerProfile(null);
         setCandidateApplications([]);
@@ -752,7 +775,14 @@ function PortalShell() {
   const handleSignIn = async () => {
     setAuthError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const cred = await signInWithPopup(auth, googleProvider);
+      if (isOwnerEmail(cred.user.email) && cred.user.emailVerified) {
+        adminDismissedAutoRouteRef.current = false;
+        setCurrentPage('vcs-admin');
+        if (typeof window !== 'undefined' && window.location.hash !== '#Admin-Dashboard') {
+          window.history.replaceState({}, '', '/#Admin-Dashboard');
+        }
+      }
     } catch (err) {
       if (auth.currentUser) {
         return;
@@ -784,6 +814,21 @@ function PortalShell() {
     }
     await signOut(auth);
     setAdminSignedOut(true);
+  };
+
+  const handleCleanupOwnerTestRecords = async () => {
+    if (!user || !isAdmin) return;
+    const uid = user.uid;
+    await Promise.allSettled([
+      deleteDoc(doc(db, 'candidates', uid)),
+      deleteDoc(doc(db, 'employers', uid)),
+      deleteDoc(doc(db, 'resume_godam', uid)),
+      deleteDoc(doc(db, 'users', uid)),
+    ]);
+    setOwnerTestRecordCount(0);
+    setCandidateProfile(null);
+    setEmployerProfile(null);
+    await loadUserWorkspace(user);
   };
 
   const refreshAll = async () => {
@@ -956,7 +1001,7 @@ function PortalShell() {
       {isAdmin && currentPage !== 'vcs-admin' && (
         <div className="bg-slate-900 text-white text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-2 no-print">
           <span>
-            Signed in as Vardhman Admin ({user?.email || ADMIN_EMAIL})
+            Owner: {OWNER_NAME} ({user?.email || ADMIN_EMAIL})
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -964,7 +1009,7 @@ function PortalShell() {
               onClick={() => handleNavigate('vcs-admin')}
               className="px-3 py-1 bg-[#0B4F8C] hover:bg-[#093e6f] text-white font-semibold rounded cursor-pointer"
             >
-              Return to Vardhman Admin Console
+              Return to Owner Admin Dashboard
             </button>
             <button
               type="button"
@@ -1045,6 +1090,7 @@ function PortalShell() {
             {currentPage === 'employer-register' && (
               <EmployerPortal
                 user={user}
+                isAdmin={isAdmin}
                 employerProfile={employerProfile}
                 employerJobs={employerJobs}
                 employerApplications={employerApplications}
@@ -1062,6 +1108,7 @@ function PortalShell() {
             {currentPage === 'jobseeker-register' && (
               <JobseekerPortal
                 user={user}
+                isAdmin={isAdmin}
                 candidateProfile={candidateProfile}
                 applications={candidateApplications}
                 jobs={mergedJobs}
@@ -1173,6 +1220,8 @@ function PortalShell() {
               <AdminDashboard
                 user={user}
                 isAdmin={isAdmin}
+                ownerTestRecordCount={ownerTestRecordCount}
+                onCleanupOwnerTestRecords={handleCleanupOwnerTestRecords}
                 justSignedOut={adminSignedOut}
                 externalAuthError={authError}
                 onClearExternalAuthError={() => setAuthError(null)}

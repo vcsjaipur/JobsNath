@@ -12,7 +12,7 @@ import {
   type ConfirmationResult,
 } from 'firebase/auth';
 import { CheckCircle2, KeyRound, Lock, Phone, ShieldCheck, X } from 'lucide-react';
-import { auth } from '../firebase';
+import { auth, isOwnerEmail } from '../firebase';
 import { validateEmail, validatePhone } from '../lib/validation';
 import type { PageRoute } from '../types';
 
@@ -89,15 +89,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       }
 
       if (validateEmail(phoneOrEmail)) {
-        await signInWithEmailAndPassword(auth, phoneOrEmail.trim(), password);
+        const cred = await signInWithEmailAndPassword(auth, phoneOrEmail.trim(), password);
         onClose();
-        onNavigate(role === 'employer' ? 'employer-register' : 'jobseeker-register');
+        onNavigate(
+          isOwnerEmail(cred.user.email)
+            ? 'vcs-admin'
+            : role === 'employer'
+              ? 'employer-register'
+              : 'jobseeker-register'
+        );
       } else if (validatePhone(phoneOrEmail)) {
         // Map phone number login cleanly to Email/Phone auth guidance or synthetic domain if configured
         const digits = phoneOrEmail.replace(/\D/g, '').slice(-10);
-        await signInWithEmailAndPassword(auth, `${digits}@jobsnath.portal`, password);
+        const cred = await signInWithEmailAndPassword(auth, `${digits}@jobsnath.portal`, password);
         onClose();
-        onNavigate(role === 'employer' ? 'employer-register' : 'jobseeker-register');
+        onNavigate(
+          isOwnerEmail(cred.user.email)
+            ? 'vcs-admin'
+            : role === 'employer'
+              ? 'employer-register'
+              : 'jobseeker-register'
+        );
       } else {
         setErrorMsg('Enter a valid 10-digit mobile number or registered email.');
       }
@@ -184,7 +196,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setInfoMsg('Mobile OTP verified and account signed in.');
       setTimeout(() => {
         onClose();
-        onNavigate(role === 'employer' ? 'employer-register' : 'jobseeker-register');
+        onNavigate(
+          isOwnerEmail(cred.user.email)
+            ? 'vcs-admin'
+            : role === 'employer'
+              ? 'employer-register'
+              : 'jobseeker-register'
+        );
       }, 900);
     } catch (err) {
       setErrorMsg(
@@ -358,7 +376,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onClick={async () => {
                 await onGoogleSignIn();
                 onClose();
-                onNavigate(role === 'employer' ? 'employer-register' : 'jobseeker-register');
+                if (isOwnerEmail(auth.currentUser?.email)) {
+                  onNavigate('vcs-admin');
+                } else {
+                  onNavigate(role === 'employer' ? 'employer-register' : 'jobseeker-register');
+                }
               }}
               className="w-full py-2.5 border border-slate-300 bg-white text-slate-800 text-sm font-semibold rounded-lg hover:bg-slate-50 inline-flex items-center justify-center gap-2 cursor-pointer"
             >

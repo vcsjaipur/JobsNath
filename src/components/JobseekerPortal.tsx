@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/catalog';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db, handleFirestoreError, isOwnerEmail, OperationType, OWNER_NAME } from '../firebase';
 import { syncCandidateResumeToEcosystem } from '../lib/ecosystemSync';
 import { submitDoctorApplicationToOpsPortal } from '../lib/opsPortalBridge';
 import { JOBSNATH_PORTAL_TAGS, postToResumeGodamWebhook } from '../lib/resumeGodamApi';
@@ -37,6 +37,7 @@ import { ResumeBuilderView, type ResumeDraft } from './ResumeBuilderView';
 
 interface JobseekerPortalProps {
   user: User | null;
+  isAdmin?: boolean;
   candidateProfile: CandidateProfile | null;
   applications: JobApplication[];
   jobs?: MedicalJob[];
@@ -61,6 +62,7 @@ const PIPELINE_STEPS = ['Applied', 'Shortlisted', 'Interview', 'Offer'] as const
 
 export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
   user,
+  isAdmin = false,
   candidateProfile,
   applications,
   jobs = [],
@@ -87,8 +89,10 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
     [savedJobIds, jobs]
   );
 
+  const isOwnerAccount = Boolean(user && (isAdmin || isOwnerEmail(user.email)));
+
   const handleSaveProfile = async (draft: ResumeDraft) => {
-    if (!user) return;
+    if (!user || isOwnerAccount) return;
     setSaving(true);
     const path = `candidates/${user.uid}`;
     const activeInboundRef =
@@ -361,12 +365,16 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
           <div className="flex items-center gap-3 shrink-0">
             <div className="text-right">
               <p className="text-sm font-semibold text-slate-900">
-                {candidateProfile?.fullName || user.displayName || user.email}
+                {isOwnerAccount
+                  ? `Owner: ${OWNER_NAME}`
+                  : candidateProfile?.fullName || user.displayName || user.email}
               </p>
               <p className="text-xs text-slate-500 font-mono tabular-nums">
-                {candidateProfile?.hasResume
-                  ? `Profile ${savedPercent}% Complete · CV Saved`
-                  : 'Bas naam, number aur CV de do, baaki baad me.'}
+                {isOwnerAccount
+                  ? `${user.email} · Owner Admin`
+                  : candidateProfile?.hasResume
+                    ? `Profile ${savedPercent}% Complete · CV Saved`
+                    : 'Bas naam, number aur CV de do, baaki baad me.'}
               </p>
             </div>
             <button
@@ -473,6 +481,45 @@ export const JobseekerPortal: React.FC<JobseekerPortalProps> = ({
                 Open Doctor Profile &amp; Resume Builder →
               </button>
             </div>
+          </div>
+        </div>
+      ) : isOwnerAccount ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-8 max-w-2xl space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-[#0B4F8C]/10 border border-[#0B4F8C]/20 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-6 h-6 text-[#0B4F8C]" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#0B4F8C]">
+                Owner Account Protected
+              </p>
+              <h2 className="font-display text-xl font-bold text-slate-900">
+                Owner: {OWNER_NAME} ({user.email})
+              </h2>
+            </div>
+          </div>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            This email ID is permanently locked as the <strong>Owner &amp; Master Admin</strong> of JobsNath.com. It cannot be used as a Candidate / Doctor profile so your dashboard never gets mixed up.
+          </p>
+          <p className="text-xs text-slate-500">
+            To test the website as a Doctor / Job Seeker, sign out first and log in with a different email address (or open an incognito window).
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('vcs-admin')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B4F8C] text-white text-sm font-semibold rounded-lg hover:bg-[#093e6f] cursor-pointer"
+            >
+              Open Owner Admin Dashboard
+            </button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex items-center gap-2 px-5 py-2.5 border border-slate-300 bg-white text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-50 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              Sign Out to Test as Doctor
+            </button>
           </div>
         </div>
       ) : (

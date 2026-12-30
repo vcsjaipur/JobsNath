@@ -44,6 +44,11 @@ export const auth = initClientAuth();
 export const googleProvider = new GoogleAuthProvider();
 
 export const ADMIN_EMAIL = 'cvforvcs@gmail.com';
+export const OWNER_NAME = 'Vikas Jain';
+
+export function isOwnerEmail(email?: string | null): boolean {
+  return Boolean(email && email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
+}
 
 export enum OperationType {
   CREATE = 'create',

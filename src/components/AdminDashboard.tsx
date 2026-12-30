@@ -57,7 +57,7 @@ import {
   MEDICAL_SPECIALTIES,
   SHOWCASE_JOBS,
 } from '../data/catalog';
-import { ADMIN_EMAIL, auth, db, googleProvider, OperationType } from '../firebase';
+import { ADMIN_EMAIL, auth, db, googleProvider, OperationType, OWNER_NAME } from '../firebase';
 import { syncJobToEcosystem } from '../lib/ecosystemSync';
 import { notifyJobChangeToIndexNow } from '../lib/indexNow';
 import { JOBSNATH_PORTAL_TAGS } from '../lib/resumeGodamApi';
@@ -123,6 +123,8 @@ const ADMIN_ECOSYSTEM_PORTALS = [
 interface AdminDashboardProps {
   user: User | null;
   isAdmin: boolean;
+  ownerTestRecordCount?: number;
+  onCleanupOwnerTestRecords?: () => Promise<void>;
   justSignedOut?: boolean;
   externalAuthError?: string | null;
   onClearExternalAuthError?: () => void;
@@ -264,6 +266,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
 const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> = ({
   user,
   isAdmin,
+  ownerTestRecordCount = 0,
+  onCleanupOwnerTestRecords,
   allCandidates,
   allEmployers,
   allRequirements,
@@ -1582,7 +1586,7 @@ const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> 
         <header className="bg-white border border-slate-200 rounded-xl px-5 py-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-500">
-              <span className="font-semibold text-[#0B4F8C]">JobsNath.com Master Admin</span>
+              <span className="font-semibold text-[#0B4F8C]">Owner: {OWNER_NAME} · JobsNath.com Master Admin</span>
               <span>/</span>
               <span className="font-medium text-slate-900">
                 {navItems.find((n) => n.id === tab)?.label}
@@ -1592,8 +1596,9 @@ const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> 
               Vardhman Consultancy Command Center
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Authenticated as <span className="font-mono font-semibold text-slate-800">{user.email}</span>
-              {' · '}Private to admin (hidden from candidates &amp; employers)
+              Owner: <span className="font-semibold text-slate-900">{OWNER_NAME}</span>{' '}
+              (<span className="font-mono font-semibold text-slate-800">{user.email}</span>)
+              {' · '}Locked strictly as Owner Admin (never Candidate or Employer)
             </p>
           </div>
 
@@ -1647,6 +1652,38 @@ const AuthenticatedAdminConsole: React.FC<AdminDashboardProps & { user: User }> 
             </button>
           </div>
         </header>
+
+        {ownerTestRecordCount > 0 && onCleanupOwnerTestRecords && (
+          <div className="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs text-amber-950">
+              <p className="font-bold">
+                Old test Candidate / Employer data found for {user.email} ({ownerTestRecordCount} record{ownerTestRecordCount > 1 ? 's' : ''})
+              </p>
+              <p className="mt-0.5 text-amber-900">
+                Your account is already locked strictly as Owner ({OWNER_NAME}). Click the button to remove the old test record from the database.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setErrorBanner(null);
+                try {
+                  await onCleanupOwnerTestRecords();
+                  setNotice(`Old test candidate/employer records for ${user.email} have been removed. Your account is clean as Owner: ${OWNER_NAME}.`);
+                } catch (err) {
+                  setErrorBanner(err instanceof Error ? err.message : 'Unable to delete old test records.');
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              className="px-4 py-2 bg-amber-900 hover:bg-amber-950 text-white text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              Delete Old Test Data
+            </button>
+          </div>
+        )}
 
         {notice && (
           <div className="mb-5 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-950 flex items-center justify-between gap-3">

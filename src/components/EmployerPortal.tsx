@@ -11,6 +11,7 @@ import {
   MessageSquare,
   Pencil,
   Plus,
+  ShieldCheck,
   Users,
   X,
 } from 'lucide-react';
@@ -29,7 +30,7 @@ import {
   MEDICAL_QUALIFICATIONS,
   MEDICAL_SPECIALTIES,
 } from '../data/catalog';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db, handleFirestoreError, isOwnerEmail, OperationType, OWNER_NAME } from '../firebase';
 import { syncClientQueryToEcosystem, syncJobToEcosystem } from '../lib/ecosystemSync';
 import { notifyJobChangeToIndexNow } from '../lib/indexNow';
 import { submitHospitalQueryToOpsPortal } from '../lib/opsPortalBridge';
@@ -50,6 +51,7 @@ import { DashboardReferralWidget } from './DashboardReferralWidget';
 
 interface EmployerPortalProps {
   user: User | null;
+  isAdmin?: boolean;
   employerProfile: EmployerProfile | null;
   employerJobs: MedicalJob[];
   employerApplications: JobApplication[];
@@ -82,6 +84,7 @@ const EMPLOYMENT_TYPES: EmploymentType[] = [
 
 export const EmployerPortal: React.FC<EmployerPortalProps> = ({
   user,
+  isAdmin = false,
   employerProfile,
   employerJobs,
   employerApplications,
@@ -150,9 +153,11 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
     description: '',
   });
 
+  const isOwnerAccount = Boolean(user && (isAdmin || isOwnerEmail(user.email)));
+
   const handleSaveHospital = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || isOwnerAccount) return;
     setErrorMsg(null);
     setStatusMsg(null);
 
@@ -546,12 +551,16 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
           <div className="flex items-center gap-3 shrink-0">
             <div className="text-right">
               <p className="text-sm font-semibold text-slate-900">
-                {employerProfile?.hospitalName || user.displayName || user.email}
+                {isOwnerAccount
+                  ? `Owner: ${OWNER_NAME}`
+                  : employerProfile?.hospitalName || user.displayName || user.email}
               </p>
               <p className="text-xs text-slate-500">
-                {employerProfile
-                  ? `${employerProfile.city} · ${employerProfile.accreditation}`
-                  : 'Complete Hospital Registration'}
+                {isOwnerAccount
+                  ? `${user.email} · Owner Admin`
+                  : employerProfile
+                    ? `${employerProfile.city} · ${employerProfile.accreditation}`
+                    : 'Complete Hospital Registration'}
               </p>
             </div>
             <button
@@ -650,6 +659,47 @@ export const EmployerPortal: React.FC<EmployerPortalProps> = ({
                 hiring. Call {COMPANY_INFO.mobile} directly for urgent jobs.
               </p>
             </div>
+          </div>
+        </div>
+      ) : isOwnerAccount ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-8 max-w-2xl space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-[#0B4F8C]/10 border border-[#0B4F8C]/20 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-6 h-6 text-[#0B4F8C]" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#0B4F8C]">
+                Owner Account Protected
+              </p>
+              <h2 className="font-display text-xl font-bold text-slate-900">
+                Owner: {OWNER_NAME} ({user.email})
+              </h2>
+            </div>
+          </div>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            This email ID is permanently locked as the <strong>Owner &amp; Master Admin</strong> of JobsNath.com. It cannot be converted into an Employer account.
+          </p>
+          <p className="text-xs text-slate-500">
+            To test the website as an Employer, sign out first and log in with a different email address (or open an incognito window).
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('vcs-admin')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B4F8C] text-white text-sm font-semibold rounded-lg hover:bg-[#093e6f] cursor-pointer"
+              >
+                Open Owner Admin Dashboard
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex items-center gap-2 px-5 py-2.5 border border-slate-300 bg-white text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-50 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              Sign Out to Test as Employer
+            </button>
           </div>
         </div>
       ) : (
